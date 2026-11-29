@@ -2,6 +2,9 @@
 
 Read this first, then `HANDOVER.md` (how the code fits together). The full dated history of every experiment, result
 and decision since October is `docs/HISTORY.md`, kept verbatim: search it before repeating anything.
+**The goal is `docs/CLIENT-READY.md`** (agreed 29 Nov 2026): the pass/fail sheet for launch - at most 1 wrong in 100
+chocolate scans and 90% answered, both proven; every scan done within 5 s held / 10 s wall clock; no answer on Nothing
+shots; any light and background. Judge every piece of work by which line it moves.
 
 ## Who and what
 - **Owner:** Lorcan Funnell, Corporate Sales Assistant at zChocolat (placement in Forcalquier until March 2027). Always call him Lorcan. Not a professional developer: explain changes in plain language.
