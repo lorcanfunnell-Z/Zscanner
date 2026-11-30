@@ -474,3 +474,35 @@ shortcut. Also short-cut by its training: the which-way-up model (drawings only,
   significantly different, p = 0.0078)".
 - **Slope placement check** (`edge_slope.py tests/test-15`): slope found at the top on 87 of 115 close-ups (test-14:
   112 of 124), so the pieces were placed the usual way; the drop matches the dimmer light.
+
+## 30 Nov 2026 (late afternoon) - colour-only shell model and which way up on real photos (after test-15)
+- **Colour-only shell model** (`training/train_shell_colour.js`): a tiny network that cannot read the number (the 224
+  close-up blurred and shrunk to 32 or 64 px), trained only on real pictures (914 training photos, 71 non-held test
+  scans, 1,081 reference-round close-ups), N°20 left out; judged on the 359 held-back close-ups in 4 folds by chocolate
+  (no photo of a judged chocolate in its model), against the reader's whole-scan shell vote (312/359).
+
+  | version | all | test-14 milk | test-15 milk | older sessions |
+  |---|---|---|---|---|
+  | 32 px, blur 6, light ±15%, no batch norm (undertrained) | 234/359 | 42/50 | 36/48 | 8-22 of 26 |
+  | 32 px, blur 6, batch norm, light ±15% | 234/359 | 21/50 | 32/48 | 13-18 of 26 |
+  | 32 px, blur 6, batch norm, no light wobble | 246/359 | 18/50 | 47/48 | 13-17 of 26 |
+  | 64 px, blur 2, batch norm, light ±10% | 254/359 | **0/50** | 28/48 | 17-25 of 26 |
+  | the reader's own shell vote | 312/359 | 33/50 | 22/48 | 24-28 of 26-28 |
+
+  **Not usable.** Every version is confidently wrong somewhere else (sure at 0.95 on 224, right on 202): the swing
+  between sessions (light, desk, the camera's own exposure) is larger than the milk-versus-dark difference in a blurred
+  picture, and the real photos cover about nine settings. Same conclusion as the 25 Nov hand-made colour features, now
+  with a learned model and every real photo. Leads, not built: a colour anchor in the picture (on the white card or the
+  QR card the exposure is fixed), or the reader's shell output retrained so it cannot echo its number guess. Meanwhile
+  the shell check should not be the deciding vote where the chocoprint is sure (6/9 pair check, Z chocolates).
+- **Which way up, labels from the turned rounds** (`training/quarter_real_labels.js`, no training): every real
+  close-up squared up and turned four ways, the chocoprint saying which turn matches its own chocolate; the turned
+  reference rounds (not in the gallery) vote, per chocolate, for the turn that stands the number up with the slope at
+  the top. All three turned directions agree, which also confirms the turn conventions. **With the slope at the top the
+  number is upright on 25 of 28 chocolates**; the exceptions are N°0 (votes for 180°) and the Z chocolates, which all
+  look nearly the same upside down. (So the earlier note that every N°10 lies upside down under its slope does not hold
+  on the turned rounds: N°10 votes upright, left 0.21, right 0.09, towards weakly 90°.) Slope-away photos whose
+  best-matching turn is upright: test-14 101/124, test-15 85/112, 28 Oct round 369/432, test-6 9/29 (angled).
+  Consequence for testing: every exam scan so far was placed slope-away, i.e. number upright, so the held-back sessions
+  hardly test the which-way-up step; clients will put chocolates down any way round. The turned rounds are the
+  realistic test.
