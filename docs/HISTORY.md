@@ -380,3 +380,33 @@ shortcut. Also short-cut by its training: the which-way-up model (drawings only,
   chocolate" examples - the sloped face shows up mainly as a reflection band whose look depends on where the light is.
   The reference round's three new Turned choices (scanner-v67) give real ones under unchanged light: train and judge
   on those. Nothing in the app.
+
+## 30 Nov 2026 - slope finder on chocolates really turned on the table (runs 3-4)
+
+- **Photos:** Lorcan's Turned reference rounds, all 28 chocolates, room light, fresh pieces: 25 Nov slope towards you
+  (224 close-ups) and 30 Nov slope left and right (448). Filed in `reference/2026-11-25` and `reference/2026-11-30`
+  (zips also in `~/Chocolate Scanner/reference rounds`). Checked by eye: towards = slope at the bottom of the picture,
+  left = left, right = right. Each chocolate's 8 photos per way are one burst 300 ms apart, so each way is really
+  28 placements, not 224. Not added to the gallery (that is the separate fresh-reference step for 13/19).
+- **Trainer:** `training/train_slope_turned.js` - four classes (slope at top/away, right, bottom/towards, left), every
+  real photo also turned a quarter at a time with its label, judged in 4 folds of 7 chocolates so every chocolate is
+  scored by a model that never saw it: (A) the left-out chocolates' real turned photos at their true side, (B) the
+  held-back sessions' close-ups (slope away as placed) turned four ways.
+- **Run 3** (slope-away examples = the 1,160 training photos, reader crop): (A) 471/672 = 70.1% (towards 185/224,
+  left 143, right 143; N°6/9 33/48); (B) 146/1052 = 13.9%, below chance - as placed, 44/263 said top, mostly "bottom";
+  N°6/9 8/80. Log `experiments/slope-turned-run3.log`.
+- **Run 4** (slope-away examples = the 448 close-ups of the 28 Oct and 3 Nov reference rounds, same capture page as
+  the turned ones; `AWAY=0 AWAYREF=1`): (A) 455/672 = 67.7% (towards 199/224); (B) 307/1052 = 29.2%, chance level;
+  as placed 84/263 said top, 112 bottom; N°6/9 25/80. Log `experiments/slope-turned-run4.log`.
+- **Verdict: not usable; nothing in the app.** The slope is learnable inside the turned rounds (about 70% on unseen
+  chocolates, chance 25%) but it does not carry over to the scanner's own close-ups, and top-versus-bottom - the
+  6/9 question - is exactly what it gets wrong there, although the slope at the top is plain to the eye on test-14's
+  6/9/13/19 close-ups (a bright band). Likely causes: no "slope away" photos from the same day, desk, light and
+  pieces as the turned ones (every away example is older pieces or a different capture), so the network can tell
+  days apart instead of slopes; only 28 placements per way; and the near side of the chocolate showing at the bottom
+  of the picture when the phone is a little tilted, which looks like a slope towards you.
+- **What would settle it:** the missing fourth way - "slope away", same desk and room light, the same fresh pieces,
+  all 28 - and two or three separate placements per chocolate per way (pick up and put down between bursts) rather
+  than one burst. A non-learning alternative worth a look: from roughly overhead the slope shows as a band about 30%
+  of the chocolate's width on one side and the vertical sides show almost nothing, so measuring the gap between the
+  outline and the number face on each side may find it without training.
