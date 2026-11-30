@@ -19,6 +19,9 @@
     // 25 Nov (Julien's slope idea): every photo so far has the chocolate's one sloped side pointing away from the person
     // holding the phone. These three record it turned, in ordinary room light; the light's id is in each file name
     // (closeup/<chocolate>/<id>-<time>.jpg), so training/train_slope.js knows which way the slope points in each.
+    // 30 Nov: the matching "slope away" round (same desk, room light, fresh pieces) - the fair test of the edge-maths
+    // slope finder (training/edge_slope.py) and slope-away photos taken the same way as the turned ones
+    { id: "slope-away", name: "Turned: slope away from you", tip: "Room light. Sloped side pointing away from you (the usual way)" },
     { id: "slope-towards", name: "Turned: slope towards you", tip: "Room light. Turn the chocolate so its sloped side faces you" },
     { id: "slope-left", name: "Turned: slope to the left", tip: "Room light. Sloped side pointing to your left" },
     { id: "slope-right", name: "Turned: slope to the right", tip: "Room light. Sloped side pointing to your right" }
