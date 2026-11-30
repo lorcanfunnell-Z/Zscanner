@@ -410,3 +410,35 @@ shortcut. Also short-cut by its training: the which-way-up model (drawings only,
   than one burst. A non-learning alternative worth a look: from roughly overhead the slope shows as a band about 30%
   of the chocolate's width on one side and the vertical sides show almost nothing, so measuring the gap between the
   outline and the number face on each side may find it without training.
+
+## 30 Nov 2026 (lunchtime) - edge maths slope finder, no training (`training/edge_slope.py`)
+
+- **Method:** square the close-up up by its edge angle (like the app's edgeAngle), find the chocolate's outline
+  against the background (colour distance from the border, Otsu), then on each side read the grey profile inward
+  from the real outline, along the side's two ends (the middle is skipped because of the number ring): "edge" = the
+  strongest step 12-40% in, "bandDiff" = the strip 3-17% in against the middle of the face. Score per side
+  edge x bandDiff; the slope is the highest side; for the 6/9 question, top against bottom, "sure" at 2x. Python +
+  numpy, ~8 s for 1,381 close-ups.
+- **It sees the real slope:** the winning edge on the slope side sits a median 0.32 of the chocolate in on the
+  scanner's close-ups and on the towards round - Julien's 3D model says 8 of 26 mm = 0.30.
+- **Results (rule and thresholds chosen on these same photos, so they need confirming):**
+
+  | set | four-way side | top vs bottom | top vs bottom, sure only |
+  |---|---|---|---|
+  | test-14 (fresh pieces, wood desk) | 112/124 | 112/124 | 103/107 |
+  | test-13 | 20/27 | 25/27 | 23/24 |
+  | test-4, 5, 7 (old pieces) | 54/81 | 66/81 | 58/65 |
+  | test-6 (angled on purpose) | 9/29 | 20/29 | 14/19 |
+  | turned towards (25 Nov) | 178/224 | 205/224 | 184/192 |
+  | turned left/right (30 Nov) | 286/448 | - | - |
+  | old reference rounds 28 Oct + 3 Nov (old pieces, lamp/window) | 181/445 | 297/445 | 264/372 |
+
+  Against the trained networks of runs 3-4 (scanner close-ups at chance), this is far better with no training at all.
+  Best on fresh pieces held roughly overhead; worst on steep angles (test-6, expected: the near side shows) and on
+  the old bloomed pieces (the bloom softens the face edge). The second declared rule (edge/4 + band) is sure less
+  often but more right when sure (test-14 92/93, towards 149/151).
+- **Fair test still to come:** the rule was frozen before Lorcan's slope-away round of 30 Nov afternoon (same desk and
+  room light as the turned rounds, fresh pieces); that round is the first data it has never seen:
+  `python3 training/edge_slope.py reference/<that round>`. Then, if it holds: a JS port and a replay as a vote in the
+  6/9 pair check (alongside the shell tally), and as a check on the which-way-up model in the rotation re-check.
+  Nothing in the app yet.
