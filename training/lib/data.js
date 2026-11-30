@@ -53,7 +53,7 @@ function loadData(opts = {}) {
 // Which way up each real photo is, worked out the same way as the phone (edge maths + the "which side is up" model),
 // cached in training/rot-cache.json. Generated images already know their angle.
 async function attachRotations(items, quarterModelJson) {
-  const CACHE = at(CONFIG.rotationCache), cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE)) : {};
+  const CACHE = at(process.env.ROT_CACHE || CONFIG.rotationCache), cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE)) : {};
   const real = [...new Set(items)].filter(a => !a.synth && Array.isArray(a.box));
   const todo = real.filter(a => !(a.file + "|" + a.box in cache));
   if (todo.length) {

@@ -514,3 +514,33 @@ shortcut. Also short-cut by its training: the which-way-up model (drawings only,
   at test-14/15, so Exam list 2 confirms it. Pairs that differ by shell (6/9, the Z chocolates, 22/23) still need the
   shell. The browser smoke test's live-loop and exam-recording steps timed out on this laptop on 30 Nov on BOTH v67 and
   v68 (load from training runs), so those failures are not this change.
+- **Which way up retrained on real photos** (`training/train_quarter_real.js`): starts from the app's which-way-up
+  model; learns from 1,193 real close-ups (672 really turned, 448 reference slope-away, 73 non-held test scans) and 948
+  training photos, each also turned a quarter at a time in software, plus 1,500 generated pictures per round; mild light
+  wobble; 5 rounds. **Fair test, 2 folds by chocolate** (no photo of a judged chocolate in its model); N°0, 8 and the Z
+  chocolates scored as right when either way up is right:
+
+  | | app's model | retrained |
+  |---|---|---|
+  | (A) chocolates really turned on the table, 25 + 30 Nov | 2093/2688 (77.9%) | **2403/2688 (89.4%)** |
+  | (B) held-back close-ups turned four ways | 1201/1500 (80.1%) | **1369/1500 (91.3%)** |
+  | test-4 / 5 / 6 / 7 | 81 / 92 / 66 / 85% | 91 / 96 / 72 / 96% |
+  | test-13 / 14 / 15 | 76 / 85 / 75% | 95 / 94 / 90% |
+  | N°6 (A / B) | 52/96, 24/56 | 74/96, 43/56 |
+  | N°9 (A / B) | 34/96, 31/56 | 55/96, 47/56 |
+  | N°17, N°19 (A) | 78/96, 75/96 | 95/96, 94/96 |
+
+  Every session and every listed chocolate better. Still weakest: N°9 (55/96 really turned), N°5, N°3, N°6 - the
+  mark alone cannot always tell (a 9 turned over is a 6), which is what the slope or the shell has to settle. Z white
+  scored 0/96 under BOTH models against the label 3 from its weak, split votes: the label was wrong, so the final
+  model labels it 0 like the other Z chocolates. Final model trained on everything: `experiments/quarter-real-final`.
+- **Whole chain with the new which-way-up model** (`training/quarter_pipeline_check.js`, final model trained on all
+  chocolates, so test-14/15 are not leak-proof here - the folds above are the fair part): every held-back close-up put
+  down four ways round, squared up, turned by the model, chocoprint against the gallery: names the true chocolate on
+  1122/1500 (74.8%) -> 1224/1500 (81.6%); as placed 75.2% -> 80.8%; test-7 87 -> 96%, test-13 68 -> 81%, test-15 70.5
+  -> 82.6%, test-5 unchanged, none worse; N°6 54 -> 77%, N°9 61 -> 84%, N°19 42 -> 54%, N°17 unchanged.
+- **Fair check, old vs new which-way-up** (`tools/fair_check.sh` with `QUARTER=` and a fresh `ROT_CACHE=` each, new
+  env options in eval_combo.js / lib/data.js): recording photos, rule D or 99%: answered 97.9% -> 99.7%, wrong 1 -> 1;
+  test-15 close-ups: answered 68.8% -> 70.5%, wrong 16 -> 11; test-4 unchanged. Shrunk to float16 (1.2 MB, same as
+  before) and put in `app/model6/quarter`: **scanner-v69, models-6.2.0**. The phone's 13 Nov rotation re-check still
+  runs on top (the thrash lead remains); Exam list 2 measures v68 + v69 together against list 1.

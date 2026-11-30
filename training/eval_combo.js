@@ -27,7 +27,7 @@ if (process.env.SCAN_DIR) { const from = path.resolve(ROOT, "tests") + path.sep,
   const pm = await tf.loadLayersModel("file://" + path.join(PR, "print", "model.json")), gal = JSON.parse(fs.readFileSync(path.join(PR, "gallery.json")));
   const gray = process.env.GRAY ? process.env.GRAY === "1" : !!gal.gray;
   const items = process.env.EVAL_SET === "rec" ? test.filter(a => a.cls !== "none" && Array.isArray(a.box)) : heldScans;
-  await attachRotations(items);   // which way up, as the phone works it out (cached; fills in any new photos, e.g. a new test session)
+  await attachRotations(items, process.env.QUARTER);   // which way up, as the phone works it out (cached; fills in any new photos, e.g. a new test session)
   const norm = t => t.div(tf.norm(t, 2, -1, true).add(1e-9));
   const rows = [], qstat = { n: 0, same: 0 };
   for (let i = 0; i < items.length; i += 16) {
