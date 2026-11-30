@@ -486,9 +486,16 @@
         const printOk = !META.printShare || printShare >= META.printShare;
         // N°20's milk+white shell barely shows from above, so the reader's shell vote for it is unreliable (it flips
         // between "dark" and "milk" depending on the moment) — don't let that veto an otherwise clear answer for it.
+        // 30 Nov (scanner-v68): the shell only has to fit when it is what tells the likeliest chocolate from the runner-up.
+        // When both have the same shell the colour cannot separate them and can only veto a right answer: in dim light
+        // (test-15) the reader called milk pieces dark. Replayed on all seven held-back sessions (trace_replay
+        // "shellneeded"): right 271 -> 278, wrong 25 -> 25, "real improvement"; chosen after looking at test-14/15, so
+        // Exam list 2 confirms it. Pairs that differ by shell (6/9, the Z chocolates, 22/23) still need the shell.
+        const secondKey = sorted[1] ? sorted[1][0] : null;
+        const shellNeeded = !secondKey || META.shellOf[topKey] !== META.shellOf[secondKey];
         const logicOk = C[topKey]?.custom ? true
           : META.shellOf[topKey] === "milkwhite" ? (META.logic === "shell" || META.markOf[topKey] === markVote)
-          : META.shellOf[topKey] === shellVote && (META.logic === "shell" || META.markOf[topKey] === markVote);
+          : (META.shellOf[topKey] === shellVote || !shellNeeded) && (META.logic === "shell" || META.markOf[topKey] === markVote);
         if (DEBUG && META.printShare) $("#hint").textContent += ` | print ${Math.round(printShare * 100)}%`;
         const decided = agreed && printOk && logicOk && progress >= 1 && held.length >= 3 && topP >= (META.decide ?? DECIDE) && topP - secondP >= (META.margin ?? MARGIN);
         // Out of time (see outOfTime): stop WITHOUT answering. From 3 to 13 Nov this answered with whatever was the

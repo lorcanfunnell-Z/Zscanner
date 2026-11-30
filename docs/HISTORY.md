@@ -506,3 +506,11 @@ shortcut. Also short-cut by its training: the which-way-up model (drawings only,
   Consequence for testing: every exam scan so far was placed slope-away, i.e. number upright, so the held-back sessions
   hardly test the which-way-up step; clients will put chocolates down any way round. The turned rounds are the
   realistic test.
+- **Shell checked only when it separates (scanner-v68, both pages' live loop, Lorcan's go 30 Nov):** the shell vote must
+  fit only when the runner-up has a different shell; when the top two share a shell the colour cannot tell them apart
+  and could only veto a right answer. Replay (`scorecard.py compare LIVE+late LIVE+late+shellneeded`, trace_replay
+  "shellneeded"): right 271 -> 278, wrong 25 -> 25, verdict "real improvement (answered right 271 -> 278, wrong answers
+  not significantly different, p = 0.0156)"; rescued test-14 N°14 ×3, N°24 ×2, N°22, test-15 N°2. Chosen after looking
+  at test-14/15, so Exam list 2 confirms it. Pairs that differ by shell (6/9, the Z chocolates, 22/23) still need the
+  shell. The browser smoke test's live-loop and exam-recording steps timed out on this laptop on 30 Nov on BOTH v67 and
+  v68 (load from training runs), so those failures are not this change.

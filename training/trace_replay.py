@@ -37,7 +37,8 @@ NEW_RULES = [("E + 5 s of usable frames, 10 s ceiling: not certain by then = no 
              ("LIVE + answer's shell read in >= 70% of all held frames", {**LIVE, "shellshare": .7}),
              ("LIVE + frames with finder confidence < 0.75 rejected like blurry ones", {**LIVE, "objreject": .75}),
              ("LIVE + frames with finder confidence < 0.80 rejected like blurry ones", {**LIVE, "objreject": .8}),
-             ("LIVE + late answer at the stop (chocoprint share >= 0.6, gap >= 0.3, whole-scan shell fits)", {**LIVE, "late": .6})]
+             ("LIVE + late answer at the stop (chocoprint share >= 0.6, gap >= 0.3, whole-scan shell fits)", {**LIVE, "late": .6}),
+             ("LIVE + late + shell checked only when the runner-up's shell differs (scanner-v68, 30 Nov)", {**LIVE, "late": .6, "shellneeded": 1})]
 
 def load(session_dir):   # the scans a replay can use: labelled with a chocolate, with a trace
     # "none" (a deliberate Nothing shot, 13 Nov) is scored separately - see load_nothing - so it never counts as a
@@ -128,6 +129,9 @@ def run(rule, K=3, detail=False, L=None):
                 # N°20's milk+white shell is read unreliably (28 Oct fix) - the phone skips the shell-match
                 # requirement just for it, so this replay has to do the same to actually match app.js
                 shell_ok = META["shellOf"].get(top) == "milkwhite" or vote("shell") == META["shellOf"].get(top) or colour_fits(r, top, rule)
+                # 30 Nov idea: the shell only matters when it separates the likeliest chocolate from the runner-up; when both
+                # have the same shell it can only veto a right answer (test-15: milk pieces read dark in dim light)
+                if rule.get("shellneeded") and rest[0][0] and META["shellOf"].get(top) == META["shellOf"].get(rest[0][0]): shell_ok = True
                 ok = ok and shell_ok
                 if rule.get("logic", "full") == "full": ok = ok and vote("mark") == META["markOf"].get(top)
             # 23 Nov: the shell colour over EVERY held frame of the scan, not just the 0.6 s window. Why: on test-14 scan 116 the
