@@ -47,12 +47,14 @@ The live rule replayed on the held-back sessions (`python3 training/scorecard.py
 | test-6 (deliberately hard, angled shots) | 21/29 | 16 | 5 | 24 (11–45) |
 | test-7 | 22/27 | 20 | 2 | 9 (2.5–28) |
 | test-13 (16 Nov, the new chocolates, scanner-v59) | 22/27 | 22 | 0 | 0 (0–14.9) |
-| test-14 (23 Nov, Exam list 1, fresh chocolates on the wood desk, scanner-v63; every scan, retakes included) | 92/124 | 84 | 8 | 8.7 (4.5–16.2) |
-| **pooled** | **205/263** | **191** | **14** | **6.8 (4.1–11.1)** |
-| pooled without test-6 | 184/234 | 175 | 9 | 4.9 (2.6–9.0) |
+| test-14 (23 Nov, Exam list 1, fresh chocolates on the wood desk, scanner-v63; every scan, retakes included) | 92/124 | 85 | 7 | 7.6 (3.7–14.9) |
+| test-15 (30 Nov, Exam list 1 run again on scanner-v67, same pieces a week older, light about a fifth dimmer) | 82/112 | 72 | 10 | 12.2 (6.8–21.0) |
+| **pooled** | **287/375** | **263** | **24** | **8.4 (5.7–12.1)** |
+| pooled without test-6 | 266/346 | 247 | 19 | 7.1 (4.6–10.9) |
 
 - **Exam sitting 1 as planned** (`python3 training/exam_report.py tests/test-14`: each list position once, by its first attempt): 112 chocolate scans, 84 answered (75%), 79 right, 5 wrong, 28 not certain - **6.0 wrong per 100 answers (2.6–13.2)**; Nothing shots 3 of 8 answered (all "zwhite": the white card, the pen). Wrong: N°19 → 13 (3 of 4 positions), N°20 → 21, N°9 → 6. Never answered: N°24; not certain 3 of 4: N°11, N°14, zmilk. The chips held the truth in 31 of 32 not-certain scans (first chip 20). Right answers: median 2.6 s, nine in ten within 4.6 s.
 
+- **List 1 run again (30 Nov, test-15, scanner-v67; full record in docs/HISTORY.md):** as planned 112 chocolate scans, 87 answered (78%), 75 right, 12 wrong - **13.8 wrong per 100 answers (8.1-22.6)**, worse than sitting 1 (6.0). N°19 and N°13 were right 4 of 4 (19 → 13 is gone this time), but the reader read milk shells as dark in the dimmer light (zmilk 26% → 93% of frames, N°9 12% → 70%, N°16, 20, 22 up too): zmilk → zdark ×3, N°22 → 23 ×2, and the 6/9 pair check turned two upright, correctly matched N°9s into 6 because the shell said dark. New: N°17 → 10 ×3 (the chocoprint splits 17/10 with the rotation flipping 0°/180°). The admin finder gate did not stop a Nothing shot (finder confidence 0.75-0.94, answered zwhite). Late answer, replayed on all seven sessions: right 263 → 271, wrong 24 → 25, verdict "real improvement".
 - Claiming "at most 2 wrong per 100" at 95% needs 149 answered scans with zero wrong (236 allowing one); "1 per 100" needs 299. The exam session (`training/exam-session-brief.md`, ~300 ordinary scans) is what gets there. Where the pool stands after sitting 1: 205 answered, 14 wrong - it supports "under 11 wrong per 100" at best, and would need about 1,091 answered with no further mistake to claim 2 per 100. The target needs fewer mistakes, not more scans.
 - A real difference between two versions needs at least 6 changed scans all one way (then 8 vs 1, 10 vs 2, 12 vs 3). Only the scans that change count; the total never helps.
 - The 7 wrong answers, stage by stage: 4 are tilted, side-on or blurred frames the gates let through (all test-6; the chocoprint is wrong at every rotation), 3 were a wrong rotation locked in from the first frame on clean shots (fixed by the re-check if the phone agrees). Finder, reader shell colour and the rule were never the first failure.

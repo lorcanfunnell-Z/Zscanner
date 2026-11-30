@@ -442,3 +442,35 @@ shortcut. Also short-cut by its training: the which-way-up model (drawings only,
   `python3 training/edge_slope.py reference/<that round>`. Then, if it holds: a JS port and a replay as a vote in the
   6/9 pair check (alongside the shell tally), and as a check on the which-way-up model in the rotation re-check.
   Nothing in the app yet.
+
+## 30 Nov 2026 (afternoon) - Exam list 1 run again (test-15, scanner-v67)
+- **What ran:** Lorcan ran Exam list 1 again, 13:59-14:27 UTC, on the admin page, build scanner-v67 / models-6.1.4 / model6
+  (since sitting 1: the 6/9 pair check v65, the admin finder gate v65, late answer v66, late answer weighing only frames
+  since the hold last restarted; v67 changed only the reference page). Nothing done on 30 Nov (the client-ready sheet,
+  the slope experiments) was in it: none of it touches `app/` and none was pushed. Same pieces as sitting 1, a week
+  older; 115 of the 120 positions (112 chocolate scans, 3 of the 8 Nothing shots), no retakes. Filed as `tests/test-15`,
+  held back in `training/sessions.json`; live-rule baseline refreshed.
+- **As planned** (`exam_report.py`): 112 chocolate scans, 87 answered (78%), 75 right, 12 wrong, 25 not certain -
+  **13.8 wrong per 100 answers (8.1-22.6)**, against 6.0 (2.6-13.2) in sitting 1. Right answers median 2.9 s, nine in
+  ten within 5.9 s (sitting 1: 2.6 s, 4.6 s). Nothing: 1 of 3 answered (zwhite). Scorecard replay of the live rule: 82
+  answered, 72 right, 10 wrong. Pool of seven held-back sessions: 287 answered, 24 wrong, 8.4 per 100 (5.7-12.1).
+- **Better:** N°19 right 4 of 4 and N°13 4 of 4 (sitting 1: 19 → 13 three times). Not caused by any change aimed at
+  it; the chocoprint simply named 19 on nearly every frame this time.
+- **Worse, cause 1 - the shell colour in dimmer light.** The camera's median brightness was 127 against 156 in
+  sitting 1 (about a fifth darker; same time of day). The reader called milk shells dark far more often: zmilk 26% ->
+  93% of frames, N°9 12% -> 70%, N°16 66% -> 96%, N°20 51% -> 79%, N°22 79% -> 97%, N°0 2% -> 31%, N°7 0% -> 29%.
+  This alone explains zmilk → zdark ×3 and tips N°22 → 23 ×2 (the chocoprint split 22/23 evenly). It also turned the
+  **6/9 pair check against us:** in scans 15 and 66 the chocoprint named 9 upright on the first frames, the pair check
+  then read the number turned over, saw a dark shell and chose 6 (`pf: 1` on 8 frames each). The two N°9 scans read
+  milk were answered 9. The check is only as good as the shell reading, which is exactly the weakness test-12 (sun)
+  showed; fresh shell training photos in varied light, or the slope as a second vote, are the fixes - not a looser rule.
+- **Worse, cause 2 - N°17 → 10 ×3 (new).** The chocoprint wavers between 17 and 10 (0.76-0.79 match) while the
+  rotation flips between 0° and 180° (the re-check thrash seen in test-14); 17 was not a known lookalike. To look at
+  with the rotation re-check A/B.
+- **The admin finder gate** (MIN_OBJ 0.75, chosen on test-14) did not hold: the Nothing shot answered zwhite had
+  finder confidence 0.75-0.94 over its hold. Not confirmed; needs the negative class (Next steps 9), not a threshold.
+- **Late answer** replayed on all seven held-back sessions (`scorecard.py compare LIVE LIVE+late`): right 263 -> 271,
+  wrong 24 -> 25 (test-15 #23, zmilk → zdark), verdict "real improvement (answered right 263 -> 271, wrong answers not
+  significantly different, p = 0.0078)".
+- **Slope placement check** (`edge_slope.py tests/test-15`): slope found at the top on 87 of 115 close-ups (test-14:
+  112 of 124), so the pieces were placed the usual way; the drop matches the dimmer light.
