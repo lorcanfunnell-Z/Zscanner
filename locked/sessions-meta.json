@@ -1,0 +1,10 @@
+{
+ "_about": "What is known about each locked session that the phone did not log. 'sealed': false = open book (its mistakes have been studied to choose rules). New sessions default to sealed.",
+ "test-4": {"date": "2026-10-23", "sealed": false, "place": null, "light_source": null, "pieces": "first batch (bloomed by mid-November)", "phone": "Lorcan's iPhone", "build": "model 6, before versions were logged"},
+ "test-5": {"date": "2026-10-26", "sealed": false, "place": null, "light_source": null, "pieces": "first batch (bloomed by mid-November)", "phone": "Lorcan's iPhone"},
+ "test-6": {"date": "2026-10-28", "sealed": false, "place": null, "light_source": null, "pieces": "first batch (bloomed by mid-November)", "phone": "Lorcan's iPhone", "note": "deliberately hard: angled shots"},
+ "test-7": {"date": "2026-11-03", "sealed": false, "place": null, "light_source": null, "pieces": "first batch (bloomed by mid-November)", "phone": "Lorcan's iPhone"},
+ "test-13": {"date": "2026-11-16", "sealed": false, "place": "white card", "light_source": "room light", "pieces": "second batch, new", "phone": "Lorcan's iPhone"},
+ "test-14": {"date": "2026-11-23", "sealed": false, "place": "light wood desk", "light_source": "room light", "pieces": "third batch, fresh", "phone": "Lorcan's iPhone", "note": "Exam list 1, scanner-v63"},
+ "test-15": {"date": "2026-11-30", "sealed": false, "place": null, "light_source": "room light, about a fifth dimmer", "pieces": "third batch, one week old", "phone": "Lorcan's iPhone", "note": "Exam list 1 run again, scanner-v67"}
+}

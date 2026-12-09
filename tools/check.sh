@@ -12,6 +12,7 @@
 #   If you changed the model, gallery or decision logic ON PURPOSE and the new numbers are better, save both
 #   baselines: tools/check.sh --update-baseline
 #   5. (optional, --browser) the client and admin pages open and identify chocolates in a headless browser
+#   7. the locked test set is intact and the model in app/model6 is the approved champion (tools/gate.py)
 # Usage: tools/check.sh [--browser] [--photo] [--update-baseline]
 #   --photo (13 Nov): also runs tools/photo_check.js - the single-photo path over every held-back close-up and camera
 #   frame in headless Chromium (about 6 minutes), diffed against training/baseline-photo.txt
@@ -31,7 +32,7 @@ node training/selftest.js >/dev/null 2>&1 || FAIL=1
 node tools/pack_gallery.js --check || FAIL=1   # 13 Nov: the phone downloads a 16-bit packed copy of gallery.json - it must never lag behind
 say "3. Quality check vs baseline (about a minute)"
 tools/fair_check.sh check app/model6/reader/model.json app/model6 >/dev/null 2>&1
-NOW=$(sed -n '3,$p' experiments/fair-check-check.txt | sed -E 's/check-(rec|held)/X-\1/')
+NOW=$(sed -n '3,$p' experiments/fair-checks/fair-check-check.txt | sed -E 's/check-(rec|held)/X-\1/')
 if [ $UPDATE = 1 ]; then echo "$NOW" > training/baseline-model6.txt; echo "  baseline updated"; 
 elif [ ! -f training/baseline-model6.txt ]; then echo "$NOW" > training/baseline-model6.txt; echo "  baseline saved (first run)";
 elif diff <(echo "$NOW") training/baseline-model6.txt >/dev/null; then echo "  ok    identical to baseline"; 
@@ -64,4 +65,9 @@ if [ $PHOTO = 1 ]; then
   UPD=""; [ $UPDATE = 1 ] && UPD="--update-baseline"
   node tools/photo_check.js $UPD 2>/dev/null || FAIL=1
 fi
+say "7. Locked test set and the model gate (seconds)"
+# 9 Dec: every locked picture is still there and unchanged and no locked session is trainable (tools/locked_set.py);
+# the model files in app/model6 are the approved champion (tools/gate.py: beat the champion on the locked set + Lorcan's go)
+python3 tools/locked_set.py verify | sed 's/^/  /' ; python3 tools/locked_set.py verify >/dev/null 2>&1 || FAIL=1
+python3 tools/gate.py check | sed 's/^/  /' ; python3 tools/gate.py check >/dev/null 2>&1 || FAIL=1
 echo; [ $FAIL = 0 ] && echo "ALL CHECKS PASSED" || { echo "SOME CHECKS FAILED"; exit 1; }

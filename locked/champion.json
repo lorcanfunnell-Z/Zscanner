@@ -1,0 +1,12 @@
+{
+ "names": [
+  "live-rule-v68",
+  "photo-live-v70"
+ ],
+ "note": "What the client page runs: scanner-v70, models-6.2.0. Changed only by tools/gate.py promote, after Lorcan says go.",
+ "model_hash": "ea485d3a529d75df",
+ "model_version": "models-6.2.0",
+ "since": "2026-11-30",
+ "go": "Lorcan pushed scanner-v69 / models-6.2.0 on 30 Nov 2026 (before the gate existed)",
+ "history": []
+}

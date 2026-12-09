@@ -1,0 +1,65 @@
+# zScanner scoreboard
+
+Every recogniser scored on the locked test set (`locked/manifest.json`) with `python3 tools/score.py <name>`. Written by that command: do not edit by hand.
+
+**Targets:** at most 1 wrong per 100 answered (stretch 1 per 1,000); answer rate as high as possible (stretch 95%); under 3 s (stretch 1 s).
+
+**In bold: the champion** - what the client page runs. Nothing replaces it without beating it here (`python3 tools/gate.py`) and Lorcan's go.
+
+## Whole scans, replayed from the phone's own frames
+
+The decision replayed frame by frame from what the phone logged during each scan, so the times are the phone browser's. The models are the ones that ran on the day.
+
+| recogniser | answered | right | wrong | wrong per 100 answered (95% range) | Nothing shots answered | right answer: median / nine in ten | last run |
+|---|---|---|---|---|---|---|---|
+| shell-first | 150/375 (40.0%) | 143 | 7 | 4.7 (2.3-9.3) | 3/13 | 0.5 s / 1.54 s | 2026-12-09 |
+| chocoprint-alone | 204/375 (54.4%) | 190 | 14 | 6.9 (4.1-11.2) | 3/13 | 0.53 s / 5.01 s | 2026-12-09 |
+| **live-rule-v68** | 303/375 (80.8%) | 278 | 25 | 8.3 (5.7-11.9) | 5/13 | 0.76 s / 2.87 s | 2026-12-09 |
+| live-rule-v67 | 296/375 (78.9%) | 271 | 25 | 8.4 (5.8-12.2) | 5/13 | 0.78 s / 3.1 s | 2026-12-09 |
+| live-rule-v65 | 287/375 (76.5%) | 263 | 24 | 8.4 (5.7-12.1) | 4/13 | 0.76 s / 2.58 s | 2026-12-09 |
+| reader-alone | 82/375 (21.9%) | 62 | 20 | 24.4 (16.4-34.7) | 5/13 | 0.51 s / 1.4 s | 2026-12-09 |
+
+What each one is:
+
+- **shell-first**: c. Shell first: the shell reading decides which chocolates are possible, the chocoprint names one of those, on at least four frames in five
+- **chocoprint-alone**: b. Look matching alone: the chocoprint's closest gallery match when it said the same on at least four frames in five (the shell reading only picks which Z)
+- **live-rule-v68**: d. Combined, as the phone decides since scanner-v68: reader and chocoprint agree over the hold, late answer at the stop, shell checked only when the runner-up's shell differs _the champion on this track_
+- **live-rule-v67**: d. Combined, as scanner-v66/67 decided: the same without the 'shell only when needed' rule
+- **live-rule-v65**: d. Combined, rule E with the 5 s stop and no late answer (scanner-v60 to v65) _baseline: the rule before 24 Nov_
+- **reader-alone**: a. Number reading alone: the reader's own answer when it said the same on at least four frames in five of the scan
+
+## One picture per scan, through the models on the laptop
+
+Each scan's saved close-up through a model folder. This is the only way to score a NEW model on old scans. One frame instead of a whole hold, so fewer answers than a real scan: compare within this table only.
+
+| recogniser | answered | right | wrong | wrong per 100 answered (95% range) | Nothing shots answered | right answer: median / nine in ten | last run |
+|---|---|---|---|---|---|---|---|
+| **photo-live-v70** | 289/375 (77.1%) | 260 | 29 | 10.0 (7.1-14.0) | 4/13 | - | 2026-12-09 |
+| photo-v68-old-way-up | 274/375 (73.1%) | 241 | 33 | 12.0 (8.7-16.4) | 5/13 | - | 2026-12-09 |
+| photo-live-v70-chocoprint | 320/375 (85.3%) | 281 | 39 | 12.2 (9.0-16.2) | 0/13 | - | 2026-12-09 |
+| photo-live-v70-reader | 68/375 (18.1%) | 58 | 10 | 14.7 (8.2-25.0) | 4/13 | - | 2026-12-09 |
+| photo-live-v70-shellfirst | 319/375 (85.1%) | 263 | 56 | 17.6 (13.8-22.1) | 5/13 | - | 2026-12-09 |
+
+What each one is:
+
+- **photo-live-v70**: as the phone's single-photo path decides: reader and chocoprint agree, or the two together are 99% sure (app/model6) _the champion on this track: scanner-v70, models-6.2.0_
+- **photo-v68-old-way-up**: as the phone's single-photo path decides: reader and chocoprint agree, or the two together are 99% sure (app/model6) _the which-way-up model before 30 Nov (models-6.1.4), everything else as live_
+- **photo-live-v70-chocoprint**: b. look matching alone: the chocoprint's answer when it is 65% sure and 30 points clear (the reader's shell only picks which Z) (app/model6)
+- **photo-live-v70-reader**: a. number reading alone: the reader's answer when it is 65% sure and 30 points clear (app/model6)
+- **photo-live-v70-shellfirst**: c. shell first: the reader's shell decides which chocolates are possible, then the chocoprint among those, 65% sure and 30 points clear (app/model6)
+
+## Every run, oldest first
+
+| when | recogniser | track | answered | right | wrong | wrong per 100 | commit | note |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-09 04:38 | live-rule-v65 | scan | 287/375 | 263 | 24 | 8.4 | 3071bab | baseline: the rule before 24 Nov |
+| 2026-12-09 04:38 | live-rule-v67 | scan | 296/375 | 271 | 25 | 8.4 | 3071bab |  |
+| 2026-12-09 04:38 | reader-alone | scan | 82/375 | 62 | 20 | 24.4 | 3071bab |  |
+| 2026-12-09 04:38 | chocoprint-alone | scan | 204/375 | 190 | 14 | 6.9 | 3071bab |  |
+| 2026-12-09 04:38 | shell-first | scan | 150/375 | 143 | 7 | 4.7 | 3071bab |  |
+| 2026-12-09 04:39 | live-rule-v68 | scan | 303/375 | 278 | 25 | 8.3 | 3071bab | the champion on this track |
+| 2026-12-09 04:40 | photo-live-v70 | photo | 289/375 | 260 | 29 | 10.0 | 3071bab | the champion on this track: scanner-v70, models-6.2.0 |
+| 2026-12-09 04:40 | photo-live-v70-reader | photo | 68/375 | 58 | 10 | 14.7 | 3071bab |  |
+| 2026-12-09 04:40 | photo-live-v70-chocoprint | photo | 320/375 | 281 | 39 | 12.2 | 3071bab |  |
+| 2026-12-09 04:40 | photo-live-v70-shellfirst | photo | 319/375 | 263 | 56 | 17.6 | 3071bab |  |
+| 2026-12-09 04:40 | photo-v68-old-way-up | photo | 274/375 | 241 | 33 | 12.0 | 3071bab | the which-way-up model before 30 Nov (models-6.1.4), everything else as live |

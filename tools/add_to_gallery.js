@@ -17,6 +17,9 @@ if (!process.argv[2] || !fs.existsSync(path.join(SRC, "closeup"))) { console.log
 const sessions = fs.existsSync(SESS) ? JSON.parse(fs.readFileSync(SESS)) : { heldBack: ["test-3"], inGallery: [] };
 const name = path.basename(SRC);
 if (sessions.inGallery.includes(name)) { console.log(`${name} is already in the gallery.`); process.exit(1); }
+// 9 Dec 2026: a LOCKED session (locked/manifest.json) is never folded into the gallery, whatever sessions.json says
+const LOCKED = fs.existsSync(path.join(ROOT, "locked/manifest.json")) ? Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "locked/manifest.json"))).sessions) : [];
+if (LOCKED.includes(name)) { console.log(`${name} is in the locked test set: it is never added to the gallery or trained on (tools/locked_set.py).`); process.exit(1); }
 if (sessions.heldBack.includes(name)) {
   if (sessions.heldBack.length < 2) {
     console.log(`REFUSED: ${name} is the only held-back test session (the fair check). Add it after a newer test session has been ` +

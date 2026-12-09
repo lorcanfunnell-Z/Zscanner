@@ -1,0 +1,16 @@
+#!/bin/sh
+# zScanner commit hook (switched on with: python3 tools/gate.py install). Runs by itself on every commit, also from
+# GitHub Desktop. It stops a commit only in two cases, and says why in plain words:
+#   1. a model file in app/model6 changed and it is not the approved champion (tools/gate.py);
+#   2. a locked test picture changed or went missing, or a locked session lost its "never train on this" mark.
+cd "$(git rev-parse --show-toplevel)" || exit 0
+PATH="/usr/bin:/usr/local/bin:/opt/homebrew/bin:$PATH"
+command -v python3 >/dev/null 2>&1 || { echo "zScanner hook: python3 not found, checks skipped"; exit 0; }
+CHANGED=$(git diff --cached --name-only)
+if echo "$CHANGED" | grep -q '^app/model6/'; then
+  python3 tools/gate.py check || { echo; echo "Commit stopped by the zScanner gate: a model file changed without passing the locked test set and Lorcan's go."; exit 1; }
+fi
+if echo "$CHANGED" | grep -q -E '^(tests/|locked/|training/sessions.json)'; then
+  python3 tools/locked_set.py verify || { echo; echo "Commit stopped: the locked test set is no longer intact (see above)."; exit 1; }
+fi
+exit 0
