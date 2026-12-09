@@ -5,7 +5,8 @@
 //   -> experiments/contenders/<NAME>/results-live.json     the live single-photo rule (reader and chocoprint agree, or 99% sure)
 //      .../results-reader.json, results-chocoprint.json, results-shellfirst.json   each part on its own
 //      .../raw.json   every score and the chocoprint vector per scan, for trying decision rules without rerunning the models
-// Options: GALLERY=<gallery.json> (default MODEL/gallery.json), READER=, QUARTER=, PRINT= to swap one part.
+// Options: GALLERY=<gallery.json> (default MODEL/gallery.json), READER=, QUARTER=, PRINT= (folder paths to model.json) to swap one
+// part; DIGITS=<digit reader model.json> adds its scores to raw.json.
 const { fs, path, tf, ROOT, IDS, S, SHELLS, shellOf, mk, toTensor } = require("./lib/common.js");
 const { view } = require("./lib/view.js");
 const { readerCrop, zoomView } = require("./lib/crops.js");
@@ -18,6 +19,8 @@ const pick = (env, rel) => "file://" + (process.env[env] ? path.resolve(ROOT, pr
   const man = JSON.parse(fs.readFileSync(path.join(ROOT, "locked/manifest.json")));
   const items = man.items.filter(i => i.files.closeup).map(i => ({ id: i.id, truth: i.truth, file: path.join(ROOT, i.files.closeup.path), box: [.13, .13, .87, .87] }));
   const reader = await tf.loadLayersModel(pick("READER", "reader/model.json")), quarter = await tf.loadLayersModel(pick("QUARTER", "quarter/model.json")), pm = await tf.loadLayersModel(pick("PRINT", "print/model.json"));
+  const digits = process.env.DIGITS ? await tf.loadLayersModel("file://" + path.resolve(ROOT, process.env.DIGITS)) : null;   // optional digit reader (training/train_digits.js): its per-chocolate scores are saved as "pd" in raw.json
+  const tensOf = k => k.startsWith("z") || k.length === 1 ? 0 : +k[0], unitsOf = k => k.startsWith("z") ? 10 : +k[k.length - 1];
   const gal = JSON.parse(fs.readFileSync(process.env.GALLERY ? path.resolve(ROOT, process.env.GALLERY) : path.join(M, "gallery.json")));
   const norm = t => t.div(tf.norm(t, 2, -1, true).add(1e-9)), raw = {};
   for (let i = 0; i < items.length; i += 16) {
@@ -28,10 +31,13 @@ const pick = (env, rel) => "file://" + (process.env[env] ? path.resolve(ROOT, pr
     b.forEach((a, j) => { a.rot = -es[j] + 90 * q[j].indexOf(Math.max(...q[j])); });
     const x1 = toTensor(await Promise.all(b.map(a => { const [cx, cy, s] = readerCrop(a, false); return view(a.file, cx, cy, s, {}); })));
     const p = reader.predict(x1); const [I, SH, MK] = p.map(t => t.arraySync()); tf.dispose([x1, ...p]);
-    const x2 = toTensor(await Promise.all(b.map(a => zoomView(a, false, { gray: !!gal.gray })))); const e = norm(pm.predict(x2)); const E = e.arraySync(); tf.dispose([x2, e]);
+    const x2 = toTensor(await Promise.all(b.map(a => zoomView(a, false, { gray: !!gal.gray })))); const e = norm(pm.predict(x2)); const E = e.arraySync();
+    let D = null; if (digits) { const [t, u] = digits.predict(x2); const T = t.arraySync(), U = u.arraySync(); tf.dispose([t, u]); D = T.map((tt, j) => IDS.map(k => tt[tensOf(k)] * U[j][unitsOf(k)])); }
+    tf.dispose([x2, e]);
     b.forEach((a, j) => {
       const m4 = combine(I[j], SH[j], MK[j]), { byMark, perChocolate } = printScores(E[j], gal.entries, 20, 3);
       raw[a.id] = { truth: a.truth, rot: +a.rot.toFixed(1), m4: m4.map(v => +v.toFixed(5)), pp: perChocolate.map(v => +v.toFixed(5)), sh: SH[j].map(v => +v.toFixed(4)), sim: byMark, vec: E[j].map(v => +v.toFixed(4)) };
+      if (D) raw[a.id].pd = D[j].map(v => +v.toFixed(5));
     });
     process.stdout.write(`\r${Math.min(i + 16, items.length)}/${items.length}`);
   }

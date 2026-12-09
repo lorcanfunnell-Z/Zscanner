@@ -81,6 +81,9 @@ def late_pick(held, rule, r=None):
     (top, p1), *rest = avg.most_common(2) + [("", 0)]
     pshare = sum(1 for h in held if h.get("pmark") == zm(top)) / len(held)
     sfit = META["shellOf"].get(top) == "milkwhite" or jsvote([h.get("shell") for h in held]) == META["shellOf"].get(top) or colour_fits(r, top, rule)
+    if rule.get("mingap"):                                  # 9 Dec: the same "is there a mark at all" check for the late answer, over the whole scan
+        gs = sorted(h["gap"] for h in held if h.get("gap") is not None)
+        if gs and gs[len(gs) // 2] < rule["mingap"]: return None
     return top if pshare >= rule["late"] and p1 - rest[0][1] >= rule.get("lategap", .3) and sfit else None
 
 def run(rule, K=3, detail=False, L=None):
@@ -125,6 +128,9 @@ def run(rule, K=3, detail=False, L=None):
             if rule.get("minobj"):                              # 23 Nov lead (test-14's Nothing shots): the finder's own confidence over the window must reach this; a trace without obj (before scanner-v5x) is left alone
                 obs = sorted(h["obj"] for h in win if h.get("obj") is not None)
                 ok = ok and (not obs or obs[len(obs) // 2] >= rule["minobj"])
+            if rule.get("mingap"):                              # 9 Dec lead (the 13 locked Nothing shots): a blank surface matches EVERY mark almost equally (chocoprint gap 0.002-0.012 on all 13, against 0.13-0.37 on real Z white scans), so an answer needs the median gap over the window to reach this; a trace without gap (before scanner-v59) is left alone
+                gs = sorted(h["gap"] for h in win if h.get("gap") is not None)
+                ok = ok and (not gs or gs[len(gs) // 2] >= rule["mingap"])
             if rule.get("logic", "full") != "none":            # the phone's logic check: shell (and mark) votes must fit
                 # N°20's milk+white shell is read unreliably (28 Oct fix) - the phone skips the shell-match
                 # requirement just for it, so this replay has to do the same to actually match app.js

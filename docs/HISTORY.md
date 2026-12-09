@@ -544,3 +544,84 @@ shortcut. Also short-cut by its training: the which-way-up model (drawings only,
   test-15 close-ups: answered 68.8% -> 70.5%, wrong 16 -> 11; test-4 unchanged. Shrunk to float16 (1.2 MB, same as
   before) and put in `app/model6/quarter`: **scanner-v69, models-6.2.0**. The phone's 13 Nov rotation re-check still
   runs on top (the thrash lead remains); Exam list 2 measures v68 + v69 together against list 1.
+
+## 9 Dec 2026 - the ambition handover: checks first, then contenders (scanner unchanged: scanner-v70, models-6.2.0)
+
+Lorcan's brief (`claude/zscanner-ambition-handover.md`, with his same-day corrections at its end): aim for 1 wrong in
+100 (stretch 1 in 1,000), build the checks before anything else, let several recognisers compete on a scoreboard,
+attempt a "no-limits" list and log what cannot be done in `IMPOSSIBLE.md`. Work on `main`, contenders in
+`experiments/contenders/`, nothing reaches the client page without his go. No new phone tests for a while. Ran as
+Claude Fable 5.2.
+
+**Audit (before anything was changed):** of the 22 items in Steps 2-4, 3 were already there (look matching = the
+chocoprint; combined voting = the live scanner; add-a-chocolate tool), 13 partly, 6 missing. The admin passcode is not
+in the public code, but a salted SHA-256 of it is (`app/admin.js`), which a short passcode would not survive a guessing
+attack; the page holds test tools only. No names, emails or keys found in the repo.
+
+**Step 2, the checks (commit dfc261e):**
+- **Locked test set** (`locked/manifest.json`, `tools/locked_set.py build | verify | shotlist`): the 7 held-back
+  sessions, 375 chocolate scans + 13 Nothing shots, 776 pictures each with a SHA-256 fingerprint, tagged from the
+  phone's own log (light, tilt, box size, sharpness, glare) and from `locked/sessions-meta.json` (place, light source,
+  batch of pieces, phone). All 7 are "open book" (their mistakes have been studied to choose rules); new sessions are
+  filed "sealed". `verify` fails if a picture changes or a locked session leaves `heldBack`;
+  `tools/add_to_gallery.js` now refuses a locked session. What is missing is in `docs/SHOT-LIST.md`: no session was
+  ever shot for glare, shadow, in the hand, in the box, two in frame, bitten, melted, candlelight, another phone;
+  4 scans are "far"; 44 are dim.
+- **One scoring command** (`tools/score.py <recogniser>`): wrong per 100 answered with its range, answer rate, time
+  to a right answer, per chocolate, confusions, by session / light / angle / distance / batch, Nothing shots. Two
+  tracks. *Scan track*: the decision replayed from the frames the phone logged, so the times are the phone browser's
+  own. *Photo track* (`training/photo_track.js`): each scan's saved close-up through a model folder - the only way to
+  score a new model on old scans; one frame per scan, so fewer answers than a real scan.
+- **Scoreboard** (`SCOREBOARD.md`, `locked/scoreboard.jsonl`, scan-by-scan results in `locked/runs/`).
+- **Gate** (`tools/gate.py`): `try <model folder>` scores a candidate on the photo track against the champion and
+  records the verdict; `promote --go "..."` is refused unless those exact files passed; `check` (in
+  `tools/check.sh` step 7 and the commit hook `tools/githooks/pre-commit`, switched on with `gate.py install`) stops
+  a commit whose `app/model6` files are not the approved champion. Pass = the scorecard's "real improvement".
+- **`IMPOSSIBLE.md`** with `tools/impossible.py` (reruns every entry's check). Two entries from the record, each with
+  two or more approaches already tried: steep camera angles (test-6: 22.7 wrong per 100 answered) and milk-or-dark by
+  colour alone (234-254 of 359 against the reader's 312).
+
+**The four existing approaches, scored separately (scan track, 375 locked scans):**
+
+| recogniser | answered | right | wrong | wrong per 100 answered | Nothing answered |
+|---|---|---|---|---|---|
+| a. reader alone (same answer on 4 frames in 5) | 82 (21.9%) | 62 | 20 | 24.4 (16.4-34.7) | 5/13 |
+| b. chocoprint alone | 204 (54.4%) | 190 | 14 | 6.9 (4.1-11.2) | 3/13 |
+| c. shell first, then chocoprint | 150 (40.0%) | 143 | 7 | 4.7 (2.3-9.3) | 3/13 |
+| d. combined, the live rule (scanner-v68 on) | 303 (80.8%) | 278 | 25 | 8.3 (5.7-11.9) | 5/13 |
+
+The phone stops logging when it answers, so "steady for a second" could not be replayed; each part is judged over the
+frames the phone used. The reader alone is by far the weakest part; combining buys answers, not accuracy.
+Photo track, live models: 289 answered of 375, 260 right, 29 wrong, 10.0 per 100 (7.1-14.0). The 30 Nov
+which-way-up retrain measured on it against the model it replaced: right 241 -> 260, wrong 33 -> 29, "real
+improvement (answered right 241 -> 260, wrong answers not significantly different, p = 0.0000)".
+
+**Where a scan's time goes (the phone's own clock, right answers of test-14 and test-15):** from the Scan tap to
+the answer a median 2.7-2.9 s (nine in ten within 4.6-5.9 s); from the first usable frame to the answer a median
+0.73 s (nine in ten within 2.7 s), in a median of 5 frames at about 150 ms each. So a typical read is already under a
+second once the chocolate is in view; the other two seconds are aiming and the settle gate, and the slow tail is the
+scans that are not certain quickly.
+
+**Contenders tried the same day:**
+- **gallery-fresh** (`training/contender_gallery.js`): the live gallery plus all 672 fresh third-batch reference
+  photos (25 and 30 Nov, way up taken from how each was laid, not from the model). Gate: answered 289 -> 269, right
+  260 -> 245, wrong 29 -> 24: "real regression (answered right 260 -> 245, wrong answers not significantly different,
+  p = 0.0026)". **No pass.** The chocoprint's own top answer barely moved (303 -> 308 of 375): more references per
+  mark raise every mark's score, the winner is less clear, and the 99% line is reached less often.
+- **Turn-free matching** (`training/rot4_probe.js`, `experiments/contenders/rot4/`): every reference kept at all
+  four quarter turns, so the match itself says which way up and the which-way-up model is not needed. 297 of 375
+  with four views, 303 with one, against 302 live and 306 for the same references upright. No gain. With a PERFECT
+  rotation the chocoprint is top on at most 321 of 375 close-ups: the model itself, not the rotation or the gallery,
+  is what limits single pictures.
+- **The phone's own fingerprints** (the `vec` logged per frame in test-13/14/15, 4,016 frames): 65% of frames name
+  the truth with the live gallery, 67% with the fresh references added. The stubborn wrong answers (N°9 as 6, N°19
+  as 13, N°17 as 10) stay with fresh references of the very same pieces: they are frames embedded upside down by the
+  old which-way-up model, which the 30 Nov retrain targets and only a new phone session can measure.
+- **"Is there a mark at all?"** (replay rule `mingap`, scoreboard `live-v68+mark-check`): on all 13 locked Nothing
+  shots the chocoprint's top mark is only 0.002-0.012 clear of its runner-up (a blank surface matches every mark
+  almost equally, at 0.95-0.98), against 0.13-0.37 on real Z white scans. Requiring a median gap of 0.02 over the
+  hold (and over the scan for the late answer): Nothing shots answered 5 -> 0 of 13, chocolate scans unchanged (303
+  answered, 278 right, 25 wrong) for any threshold from 0.008 to 0.03. Threshold picked on test-14's ten shots,
+  confirmed on test-15's three. Unlike the finder-confidence gate (which test-15 defeated at 0.75-0.94) it holds on
+  both sittings. Thirteen shots, all pale or unmarked things: another brand's chocolate is still untested. Not in the
+  app (needs Lorcan's go).

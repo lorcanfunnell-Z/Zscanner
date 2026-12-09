@@ -60,8 +60,8 @@ const tensor = toTensor;
     const e = tf.tidy(() => { const v = printer.predict(x); return v.div(tf.norm(v, 2, -1, true).add(1e-9)); }); const E = e.arraySync(); tf.dispose([x, e]);
     b.forEach((a, j) => { gal.entries.push([mk(a.k), E[j].map(v => Math.round(v * 1e3) / 1e3)]); added[mk(a.k)] = (added[mk(a.k)] || 0) + 1; });
   }
-  fs.mkdirSync(path.join(ROOT, "experiments"), { recursive: true });
-  fs.copyFileSync(gpath, path.join(ROOT, "experiments", `gallery-before-${name}.json`));   // easy to undo
+  fs.mkdirSync(path.join(ROOT, "experiments", "gallery-backups"), { recursive: true });
+  fs.copyFileSync(gpath, path.join(ROOT, "experiments", "gallery-backups", `gallery-before-${name}.json`));   // easy to undo
   gal.sources = [...(gal.sources || []), { session: name, added: items.length, date: new Date().toISOString().slice(0, 10) }];
   fs.writeFileSync(gpath, JSON.stringify(gal));
   sessions.inGallery.push(name); fs.writeFileSync(SESS, JSON.stringify(sessions, null, 2));

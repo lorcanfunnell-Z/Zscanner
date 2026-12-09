@@ -77,6 +77,7 @@ def k_shell_first(f):   # the shell decides which chocolates are possible; the c
 
 BUILTIN = {
     "live-rule-v68": ("scan", "d. Combined, as the phone decides since scanner-v68: reader and chocoprint agree over the hold, late answer at the stop, shell checked only when the runner-up's shell differs", by_rule({**tr.LIVE, "late": .6, "shellneeded": 1})),
+    "live-v68+mark-check": ("scan", "d+. The live rule plus 'is there a mark at all?': no answer unless the chocoprint's best match is clear of its runner-up by 0.02 (median over the hold). A blank or unmarked thing matches every chocolate almost equally (gap 0.002-0.012 on all 13 Nothing shots; real scans answered today sit above 0.03). Threshold picked on test-14's Nothing shots, confirmed on test-15's. Only sessions from scanner-v59 on log the gap; older scans are left as they were", by_rule({**tr.LIVE, "late": .6, "shellneeded": 1, "mingap": .02})),
     "live-rule-v67": ("scan", "d. Combined, as scanner-v66/67 decided: the same without the 'shell only when needed' rule", by_rule({**tr.LIVE, "late": .6})),
     "live-rule-v65": ("scan", "d. Combined, rule E with the 5 s stop and no late answer (scanner-v60 to v65)", by_rule(tr.LIVE)),
     "reader-alone": ("scan", "a. Number reading alone: the reader's own answer when it said the same on at least four frames in five of the scan", steady(k_reader)),
