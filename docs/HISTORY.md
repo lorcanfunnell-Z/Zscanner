@@ -625,3 +625,37 @@ scans that are not certain quickly.
   confirmed on test-15's three. Unlike the finder-confidence gate (which test-15 defeated at 0.75-0.94) it holds on
   both sittings. Thirteen shots, all pale or unmarked things: another brand's chocolate is still untested. Not in the
   app (needs Lorcan's go).
+- **The chocoprint retrained on the reference rounds, way up known** (`training/train_print_real.js`, started from
+  the live model; 4 rounds of 150 steps, about 11 minutes a round on the laptop). How the fair test was built: two
+  half-models, each trained with the fresh reference photos of 14 chocolates left out (the same split as the
+  which-way-up retrain); every locked scan is judged by the half that never saw that chocolate's fresh photos, and
+  both sides get a gallery rebuilt from the same fixed photo list with no fresh photo in it
+  (`training/print_gallery.js`, 1,252 references). No locked picture is in training (the trainer asserts it).
+  - **The chocoprint's own top match:** live gallery 303, rebuilt gallery 305, **retrained 323 of 375** - past the
+    321 the live model reaches even with a perfect rotation. Every session the same or better (test-4 24 -> 25,
+    test-6 21 -> 23, test-13 21 -> 26, test-14 94 -> 98, test-15 92 -> 101; test-5 25 -> 24). N°11 6 -> 12 of 13,
+    N°1 10 -> 12, N°6 9 -> 11, N°22 11 -> 13; worse: **N°10 10 -> 6**, N°4 and N°5 one each.
+  - **Chocoprint alone** (65% sure, 30 points clear): right 282 -> 309, wrong 46 -> 35: "real improvement (answered
+    right 282 -> 309, wrong answers not significantly different, p = 0.0002)".
+  - **The single-photo rule** against the same rebuilt gallery: answered 292 -> 295, right 268 -> 275, wrong 24 -> 20:
+    "can't tell from this many scans". Against the champion's photo run (`photo-live-v70`): right 260 -> 275, wrong
+    29 -> 20: "real improvement (answered right 260 -> 275, wrong answers not significantly different, p = 0.0315)" -
+    part of that is the rebuilt gallery, which alone gives 268 right, 24 wrong ("can't tell").
+  - **Nothing shots:** 4 of 13 answered, as now. The retrained model matches a blank surface less strongly (top
+    match 0.43-0.91 against a median 0.94 on chocolates) but with a wider gap (6 of 13 under 0.02 instead of 11), so
+    the "is there a mark at all?" threshold belongs to the live model and would have to be set again for this one.
+  - Limits: single close-ups only. The phone's frames were embedded by the live model, so no scan can be replayed
+    with the new one; what it does to a held scan needs a phone session.
+  - **The full retrained chocoprint at the gate** (`experiments/contenders/print-real/model/`: the live finder,
+    reader, which-way-up and meta.json; the chocoprint trained with every reference round, packed at 16-bit, 1.6 MB
+    as now; gallery 1,924 references = the fixed list plus all 672 fresh photos, about 0.13 MB more to download).
+    Gate: answered 289 -> 277, right 260 -> 263, wrong 29 -> 14, Nothing shots 4 -> 2: "real improvement (wrong
+    answers 29 -> 14, p = 0.0026)". **GATE: PASS.** Its own top match: 334 of 375 (live 303).
+    Because test-14 and test-15 were photographed with the same pieces as the fresh reference photos, the honest
+    reading is the five sessions on other chocolates (test-4, 5, 6, 7, 13; 139 scans): answered 117 -> 110, right
+    109 -> 109, **wrong 8 -> 1**: "real improvement (wrong answers 8 -> 1, p = 0.0156)". On test-14/15 alone: right
+    151 -> 154, wrong 21 -> 13.
+    Not promoted: it needs Lorcan's go, and it has only been measured on single close-ups. The phone's live rule has
+    settings tuned to the old model's match scale (the rotation re-check trusts a remembered way up while the match
+    stays at 0.9 or more; the new model matches chocolates higher, so the re-check would run less often), so the
+    first phone session on it should be a sealed one on the admin page before clients get it.
