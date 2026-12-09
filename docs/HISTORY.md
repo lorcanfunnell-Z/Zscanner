@@ -676,3 +676,30 @@ scans that are not certain quickly.
   every wrong answer the veto would catch, and the digit reader is too often unsure to be worth its cost in right
   answers. It reads the numbers as well as the old reader does (alone 10.4 wrong per 100), not better; a digit reader
   is worth another try only with many more real photos, not more generated ones. Runs in locked/runs/photo-digits-*.
+- **9 Dec, the retrained chocoprint promoted (scanner-v71, models-6.3.0).** Lorcan: "yeah go on all, seeing as i wont
+  do tests for a little bit, add the passed ones to main first and then we will disucss 3d models". `print/` and
+  `gallery.json` (1,924 references) copied from experiments/contenders/print-real/model into app/model6, gallery
+  packed, `gate.py promote` with his words; the old print and gallery kept in models-archive/models-6.2.0 with
+  rollback steps, and `gate.py promote` now accepts a former champion for a rollback. No phone session first, by
+  his choice: the settings tuned to the old match scale (rotation re-check at 0.9, 6/9 pair check within 0.1) were left
+  as they were, and the first sealed admin-page session on v71 is the real test.
+- **9 Dec, the "is there a mark at all?" check with the new chocoprint: not put in, despite the go.** Its 0.02 line was
+  set for the old model. Rule written before looking (experiments/markgap/RULE.txt): the new line is where the same
+  share of the non-locked chocolate close-ups (test-8..12, 74) falls below it as fell below 0.02 under the old model
+  (23 of 74) - 0.07 (neighbours 0.060 and 0.081). On the 144 non-locked Nothing photos cropped where the finder looks
+  it blocks 137 (old model at 0.02: 128). One check on the locked set, photo track: Nothing 2 -> 0 of 13, "real
+  improvement (wrong answers 14 -> 8, p = 0.0312)" but 15 fewer right; on test-4,5,6,7,13 "real regression (answered
+  right 109 -> 103, wrong answers not significantly different, p = 0.0312)". The old model at 0.02 on the same track:
+  "real improvement (wrong answers 29 -> 22, p = 0.0156)", 5 fewer right - single-photo gaps are noisier than the
+  phone's median over the hold (on the scan track the 0.02 check changed no chocolate scan). The phone already logs
+  the gap on every frame, so the first sealed session on v71 sets the line by replay. Script: `training/mark_gap.js`.
+- **9 Dec, the older quality check (`tools/fair_check.sh`, check.sh step 3) on the promoted chocoprint - a caveat.**
+  On the 327 held-back frames of the first-batch recordings the new model answers fewer: "real regression (answered
+  right 319 -> 298, wrong answers not significantly different, p = 0.0000)" - 9 of the 21 are N°20, then N°3 (4), 6, 11,
+  23, 24 (2 each); one newly wrong (N°3). The held-back test session: "can't tell from this many scans". Those frames
+  come from the same recordings as the old model's training and gallery photos (near-duplicates of what it learnt),
+  while the new model was fine-tuned towards the fresh batch, so part of this is the old model's home advantage; the
+  locked set's real scans of the same first-batch chocolates (test-4..7) kept every right answer. It is still a real
+  loss on old-batch pictures to watch: an aged-chocolate session (Next steps 5) would show whether it is real on a phone.
+  Single-photo path through the real page (check.sh --photo): close-ups wrong 22 -> 7 (answered 298 -> 266), camera
+  frames wrong 30 -> 22 (answered 244 -> 234). Both baselines refreshed for models-6.3.0.
