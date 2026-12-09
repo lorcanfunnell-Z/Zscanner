@@ -2,8 +2,8 @@
 // Bump VERSION whenever a page/code file changes so phones pick up the new version.
 // Bump MODEL_VERSION only when a model file changes: models are big (several MB) and are loaded from the phone
 // after the first visit (cache first), so a second visit doesn't download them again.
-const VERSION = "scanner-v70";   // 30 Nov: the reference round offers "Turned: slope away from you" (admin only; the scanner is unchanged from v69: which-way-up retrained on real photos, shell checked only when it separates the top two)
-const MODEL_VERSION = "models-6.2.0";   // 30 Nov: model6/quarter retrained on real photos (training/train_quarter_real.js); gallery unchanged (1409 references, 16-bit pack)
+const VERSION = "scanner-v71";   // 9 Dec: models-6.3.0, the retrained chocoprint (Lorcan's go); the code is unchanged from v70
+const MODEL_VERSION = "models-6.3.0";   // 9 Dec: model6/print retrained on the reference rounds with the way up known (training/train_print_real.js), gallery 1924 references; finder, reader, which-way-up unchanged. The old print and gallery are in models-archive/models-6.2.0
 // choc3d/ (the 3D result-card mesh + materials, 3 Nov) treated the same as a model: large, static once published,
 // only ever needed after a chocolate is identified - cache once and keep, rather than refetching every visit.
 const isModel = url => /\/(model\d+\/|vendor\/tf\.min\.js|vendor\/mnv2\/|choc3d\/)/.test(url) && !/meta\.json/.test(url);   // settings (meta.json) always fresh

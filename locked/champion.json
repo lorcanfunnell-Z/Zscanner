@@ -1,12 +1,19 @@
 {
  "names": [
   "live-rule-v68",
-  "photo-live-v70"
+  "photo-print-real"
  ],
  "note": "What the client page runs: scanner-v70, models-6.2.0. Changed only by tools/gate.py promote, after Lorcan says go.",
- "model_hash": "ea485d3a529d75df",
- "model_version": "models-6.2.0",
- "since": "2026-11-30",
- "go": "Lorcan pushed scanner-v69 / models-6.2.0 on 30 Nov 2026 (before the gate existed)",
- "history": []
+ "model_hash": "77a18f1b1ac90a1a",
+ "model_version": "models-6.3.0",
+ "since": "2026-12-09",
+ "go": "Lorcan, 9 Dec 2026: \"yeah go on all, seeing as i wont do tests for a little bit, add the passed ones to main first\"",
+ "history": [
+  {
+   "model_hash": "ea485d3a529d75df",
+   "model_version": "models-6.2.0",
+   "since": "2026-11-30",
+   "go": "Lorcan pushed scanner-v69 / models-6.2.0 on 30 Nov 2026 (before the gate existed)"
+  }
+ ]
 }

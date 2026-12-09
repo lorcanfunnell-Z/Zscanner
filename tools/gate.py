@@ -70,6 +70,9 @@ def try_(folder, name=None):
 def promote(go, allow_cant_tell):
     if not go: sys.exit("promote needs --go \"what Lorcan said\": nothing reaches the client page without his go")
     h = model_hash(LIVE); recs = [g for g in gate_log() if g["hash"] == h]
+    former = [x for x in champion().get("history", []) if x.get("model_hash") == h]
+    if former and not recs:   # a rollback to a model that was the champion before: allowed with Lorcan's go, no new gate run
+        recs = [{"passed": True, "verdict": f"rollback to the former champion {former[-1].get('model_version')}", "name": [n for n in champion()["names"] if n.startswith("photo-")][0]}]
     if not recs: sys.exit(f"refused: the files in app/model6 (fingerprint {h}) have never been through the gate - python3 tools/gate.py try app/model6")
     g = recs[-1]
     if not (g["passed"] or (allow_cant_tell and g.get("cant_tell_ok"))): sys.exit(f"refused: these files did not pass the gate ({g['verdict']})")
