@@ -156,7 +156,7 @@ The live rule replayed on the held-back sessions (`python3 training/scorecard.py
 - Lookalike tie-breakers against the official designs, classical and design-embedding.
 - Cut-paste synthetic finder backgrounds (needs real photos first); a finder retrain on 28 one-scene photos (no change; heavier weighting overfits that scene).
 - Dropping the reader's agreement from the rule (7 → 11 wrong); the 5 s forced guess (15 wrong instead of 7).
-- 9 Dec, scored on the locked set: adding the 672 fresh reference photos to the gallery as it is (fewer wrong, 29 -> 24, but 15 fewer right: "real regression"); turn-free matching with every reference at four quarter turns (297-303 of 375 against 302); the finder-confidence gate for Nothing shots (test-15 defeated it; the chocoprint-gap check replaces it).
+- 9 Dec, scored on the locked set: adding the 672 fresh reference photos to the gallery as it is (fewer wrong, 29 -> 24, but 15 fewer right: "real regression"); turn-free matching with every reference at four quarter turns (297-303 of 375 against 302); the finder-confidence gate for Nothing shots (test-15 defeated it; the chocoprint-gap check replaces it). The digit reader (`training/train_digits.js`, fresh photos unused): alone "real regression"; as a veto on today's rule wrong 29 -> 12 but 35 fewer right; on the retrained chocoprint "real regression" (263 -> 225 right for 14 -> 11 wrong) - retry only with many more real photos.
 - A paid vision-API fallback: deliberately deferred; needs Lorcan's explicit go.
 
 ## People and other docs

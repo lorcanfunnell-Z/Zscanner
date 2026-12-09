@@ -659,3 +659,20 @@ scans that are not certain quickly.
     settings tuned to the old model's match scale (the rotation re-check trusts a remembered way up while the match
     stays at 0.9 or more; the new model matches chocolates higher, so the re-check would run less often), so the
     first phone session on it should be a sealed one on the admin page before clients get it.
+- **9 Dec, the digit reader (contender c, "read the number as digits"), scored once on the locked set with the four
+  rules written down beforehand (`training/digit_rules.py`).** Trained with `training/train_digits.js` (tens: none/1/2,
+  units 0-9 or Z; 981 real photos and 15,120 generated from the designs, the fresh reference photos NOT used, so every
+  locked session is fair for it; 7 rounds, about 75 min). Photo track, one close-up per scan, against today's scanner
+  (photo-live-v70: 289 answered, 260 right, 29 wrong, Nothing 4 of 13):
+    - digits alone (65% sure, 30 points clear): 222 / 199 / 23, Nothing 1 - "real regression (answered right 260 -> 199,
+      wrong answers not significantly different, p = 0.0000)".
+    - chocoprint and digits agree: 283 / 257 / 26, Nothing 0 - "can't tell from this many scans".
+    - live rule with a digit veto: 237 / 225 / 12, Nothing 0 - "real improvement (wrong answers 29 -> 12, p = 0.0000)",
+      but it gives up 35 right answers to save 17 wrong ones.
+    - any two of three agree: 322 / 279 / 43, Nothing 4 - "real regression (wrong answers 29 -> 43, p = 0.0066)".
+  The same veto on top of the retrained chocoprint (print-real): 236 / 225 / 11 against its 277 / 263 / 14 - "real
+  regression (answered right 263 -> 225, wrong answers not significantly different, p = 0.0000)"; on test-4,5,6,7,13
+  109 -> 96 right with 1 wrong either way. **Verdict: killed for now.** The retrained chocoprint already removes almost
+  every wrong answer the veto would catch, and the digit reader is too often unsure to be worth its cost in right
+  answers. It reads the numbers as well as the old reader does (alone 10.4 wrong per 100), not better; a digit reader
+  is worth another try only with many more real photos, not more generated ones. Runs in locked/runs/photo-digits-*.

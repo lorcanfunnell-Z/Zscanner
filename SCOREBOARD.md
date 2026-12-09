@@ -36,28 +36,38 @@ Each scan's saved close-up through a model folder. This is the only way to score
 
 | recogniser | answered | right | wrong | wrong per 100 answered (95% range) | Nothing shots answered | right answer: median / nine in ten | last run |
 |---|---|---|---|---|---|---|---|
+| photo-print-real-digits-live+digitveto | 236/375 (62.9%) | 225 | 11 | 4.7 (2.6-8.2) | 0/13 | - | 2026-12-09 |
 | photo-print-real | 277/375 (73.9%) | 263 | 14 | 5.1 (3.0-8.3) | 2/13 | - | 2026-12-09 |
+| photo-digits-live+digitveto | 237/375 (63.2%) | 225 | 12 | 5.1 (2.9-8.6) | 0/13 | - | 2026-12-09 |
 | photo-print-real-fair | 295/375 (78.7%) | 275 | 20 | 6.8 (4.4-10.2) | 4/13 | - | 2026-12-09 |
 | print-base-rebuilt | 292/375 (77.9%) | 268 | 24 | 8.2 (5.6-11.9) | 2/13 | - | 2026-12-09 |
 | photo-gallery-fresh | 269/375 (71.7%) | 245 | 24 | 8.9 (6.1-12.9) | 4/13 | - | 2026-12-09 |
+| photo-digits-print+digits | 283/375 (75.5%) | 257 | 26 | 9.2 (6.3-13.1) | 0/13 | - | 2026-12-09 |
 | **photo-live-v70** | 289/375 (77.1%) | 260 | 29 | 10.0 (7.1-14.0) | 4/13 | - | 2026-12-09 |
 | photo-print-real-fair-chocoprint | 344/375 (91.7%) | 309 | 35 | 10.2 (7.4-13.8) | 2/13 | - | 2026-12-09 |
+| photo-digits-digits | 222/375 (59.2%) | 199 | 23 | 10.4 (7.0-15.1) | 1/13 | - | 2026-12-09 |
 | photo-v68-old-way-up | 274/375 (73.1%) | 241 | 33 | 12.0 (8.7-16.4) | 5/13 | - | 2026-12-09 |
 | photo-live-v70-chocoprint | 320/375 (85.3%) | 281 | 39 | 12.2 (9.0-16.2) | 0/13 | - | 2026-12-09 |
+| photo-digits-anytwo | 322/375 (85.9%) | 279 | 43 | 13.4 (10.1-17.5) | 4/13 | - | 2026-12-09 |
 | print-base-rebuilt-chocoprint | 328/375 (87.5%) | 282 | 46 | 14.0 (10.7-18.2) | 1/13 | - | 2026-12-09 |
 | photo-live-v70-reader | 68/375 (18.1%) | 58 | 10 | 14.7 (8.2-25.0) | 4/13 | - | 2026-12-09 |
 | photo-live-v70-shellfirst | 319/375 (85.1%) | 263 | 56 | 17.6 (13.8-22.1) | 5/13 | - | 2026-12-09 |
 
 What each one is:
 
+- **photo-print-real-digits-live+digitveto**: the live single-photo rule, kept only when the digit reader names the same mark (experiments/contenders/print-real/model) _retrained chocoprint (print-real) + digit-reader veto, rule written before first score; test-14/15 share pieces with the chocoprint's training photos_
 - **photo-print-real**: as the phone's single-photo path decides: reader and chocoprint agree, or the two together are 99% sure (experiments/contenders/print-real/model) _gate: PASS against photo-live-v70 - real improvement (wrong answers 29 -> 14, p = 0.0026)_
+- **photo-digits-live+digitveto**: the live single-photo rule, kept only when the digit reader names the same mark (app/model6) _digit reader (fair: fresh reference photos not used), rule live+digitveto written before first score_
 - **photo-print-real-fair**: chocoprint fine-tuned on the reference rounds with the way up known; two-half test (each scan judged by the half that never saw that chocolate's fresh reference photos); gallery rebuilt without any fresh photo _fair two-half test of the retrained chocoprint (training/train_print_real.js); not a model folder, so not a gate run_
 - **print-base-rebuilt**: as the phone's single-photo path decides: reader and chocoprint agree, or the two together are 99% sure (app/model6) _live models with the gallery rebuilt from a fixed photo list (no fresh photos): the like-for-like baseline for the retrained chocoprint_
 - **photo-gallery-fresh**: as the phone's single-photo path decides: reader and chocoprint agree, or the two together are 99% sure (experiments/contenders/gallery-fresh/model) _gate: no pass against photo-live-v70 - real regression (answered right 260 -> 245, wrong answers not significantly different, p = 0.0026)_
+- **photo-digits-print+digits**: the chocoprint and the digit reader name the same mark (the reader only picks which Z) (app/model6) _digit reader (fair: fresh reference photos not used), rule print+digits written before first score_
 - **photo-live-v70**: as the phone's single-photo path decides: reader and chocoprint agree, or the two together are 99% sure (app/model6) _the champion on this track: scanner-v70, models-6.2.0_
 - **photo-print-real-fair-chocoprint**: chocoprint fine-tuned on the reference rounds with the way up known; two-half test (each scan judged by the half that never saw that chocolate's fresh reference photos); gallery rebuilt without any fresh photo _the retrained chocoprint alone, fair two-half test_
+- **photo-digits-digits**: a. number reading, new: a digit reader (tens: none/1/2, units: 0-9 or Z) alone, 65% sure and 30 points clear (app/model6) _digit reader (fair: fresh reference photos not used), rule digits written before first score_
 - **photo-v68-old-way-up**: as the phone's single-photo path decides: reader and chocoprint agree, or the two together are 99% sure (app/model6) _the which-way-up model before 30 Nov (models-6.1.4), everything else as live_
 - **photo-live-v70-chocoprint**: b. look matching alone: the chocoprint's answer when it is 65% sure and 30 points clear (the reader's shell only picks which Z) (app/model6)
+- **photo-digits-anytwo**: d. voting: any two of reader, chocoprint and digit reader name the same mark (app/model6) _digit reader (fair: fresh reference photos not used), rule anytwo written before first score_
 - **print-base-rebuilt-chocoprint**: b. look matching alone: the chocoprint's answer when it is 65% sure and 30 points clear (the reader's shell only picks which Z) (app/model6) _live chocoprint alone on the rebuilt gallery_
 - **photo-live-v70-reader**: a. number reading alone: the reader's answer when it is 65% sure and 30 points clear (app/model6)
 - **photo-live-v70-shellfirst**: c. shell first: the reader's shell decides which chocolates are possible, then the chocoprint among those, 65% sure and 30 points clear (app/model6)
@@ -84,3 +94,8 @@ What each one is:
 | 2026-12-09 06:44 | print-base-rebuilt | photo | 292/375 | 268 | 24 | 8.2 | 6bf2a80 | live models with the gallery rebuilt from a fixed photo list (no fresh photos): the like-for-like baseline for the retrained chocoprint |
 | 2026-12-09 06:44 | print-base-rebuilt-chocoprint | photo | 328/375 | 282 | 46 | 14.0 | 6bf2a80 | live chocoprint alone on the rebuilt gallery |
 | 2026-12-09 07:42 | photo-print-real | photo | 277/375 | 263 | 14 | 5.1 | 6bf2a80 | gate: PASS against photo-live-v70 - real improvement (wrong answers 29 -> 14, p = 0.0026) |
+| 2026-12-09 08:49 | photo-digits-digits | photo | 222/375 | 199 | 23 | 10.4 | 313292d | digit reader (fair: fresh reference photos not used), rule digits written before first score |
+| 2026-12-09 08:49 | photo-digits-print+digits | photo | 283/375 | 257 | 26 | 9.2 | 313292d | digit reader (fair: fresh reference photos not used), rule print+digits written before first score |
+| 2026-12-09 08:49 | photo-digits-live+digitveto | photo | 237/375 | 225 | 12 | 5.1 | 313292d | digit reader (fair: fresh reference photos not used), rule live+digitveto written before first score |
+| 2026-12-09 08:49 | photo-digits-anytwo | photo | 322/375 | 279 | 43 | 13.4 | 313292d | digit reader (fair: fresh reference photos not used), rule anytwo written before first score |
+| 2026-12-09 08:50 | photo-print-real-digits-live+digitveto | photo | 236/375 | 225 | 11 | 4.7 | 313292d | retrained chocoprint (print-real) + digit-reader veto, rule written before first score; test-14/15 share pieces with the chocoprint's training photos |
