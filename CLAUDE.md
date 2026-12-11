@@ -158,6 +158,7 @@ The live rule replayed on the held-back sessions (`python3 training/scorecard.py
 - Cut-paste synthetic finder backgrounds (needs real photos first); a finder retrain on 28 one-scene photos (no change; heavier weighting overfits that scene).
 - Dropping the reader's agreement from the rule (7 → 11 wrong); the 5 s forced guess (15 wrong instead of 7).
 - 9 Dec, scored on the locked set: adding the 672 fresh reference photos to the gallery as it is (fewer wrong, 29 -> 24, but 15 fewer right: "real regression"); turn-free matching with every reference at four quarter turns (297-303 of 375 against 302); the finder-confidence gate for Nothing shots (test-15 defeated it; the chocoprint-gap check replaces it). The digit reader (`training/train_digits.js`, fresh photos unused): alone "real regression"; as a veto on today's rule wrong 29 -> 12 but 35 fewer right; on the retrained chocoprint "real regression" (263 -> 225 right for 14 -> 11 wrong) - retry only with many more real photos.
+- 10-11 Dec: training the chocoprint on 8,400 Blender renders of Lorcan's 3D chocolate (`training/render3d/`): the scanner names every render right (112/112) but they do not help on real photos - practice score 197/224 with them against 201 without (rule: 206 needed). Retry only with renders made to look like phone photos, or judged on real angled photos.
 - A paid vision-API fallback: deliberately deferred; needs Lorcan's explicit go.
 
 ## People and other docs

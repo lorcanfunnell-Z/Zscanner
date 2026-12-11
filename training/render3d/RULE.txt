@@ -1,0 +1,14 @@
+Written 10 Dec 2026 BEFORE any render was made or scored.
+Pilot (step 1 of the 3D test): do renders of the 3D chocolate look like real chocolates to the scanner?
+Renders: the true-size mesh (zChocolat 3D/sources/assets/chocolate/chocolat_true_size.gltf, read in place), each of the
+28 chocolates with its number mask as a bump and its finish (dark, dark10 for N°10, milk, white), 4 views each = 112:
+overhead on a white card, overhead on a dark table, 20 degrees tilted on a white card, overhead on the card with the
+light from the other side; turned at random about the vertical.
+Scored with the live models (app/model6, models-6.3.0) exactly as the photo track scores a close-up: edge maths +
+which-way-up, then the chocoprint against the gallery; the three Z chocolates count as one mark.
+  - PASS (go to the overnight render set): the chocoprint's top mark is right on at least 60% of the 112.
+  - FAIL (stop, log in IMPOSSIBLE.md with the cause): under 40%.
+  - Between: one round of fixes to how the renders look (bump height, light, camera), judged on these same renders
+    and never on the locked set, then the same rule once more; still under 60% = FAIL.
+For scale: real close-ups through the same models are right about 86% of the time (fair test).
+Also recorded, not part of the verdict: the reader's top chocolate, the shell reading, and which-way-up.

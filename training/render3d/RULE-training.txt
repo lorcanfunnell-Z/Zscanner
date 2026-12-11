@@ -1,0 +1,12 @@
+Written 10 Dec 2026 BEFORE any model was trained with renders.
+Step 3 of the 3D test: does training the chocoprint on the 8,400 renders raise the score on real photos?
+  A (control): training/train_print_real.js as for models-6.3.0, INIT = models-archive/models-6.2.0/print,
+     DEV_WAY=slope-right, no renders -> experiments/contenders/print-3d/control
+  B (renders): the same, plus RENDERS=experiments/render3d/train.json at RENDER_SHARE 0.25 -> .../print-3d/renders
+  Both judged by the practice score (training/dev_score.js, DEV_WAY=slope-right: 224 real fresh photos neither saw).
+  - B goes on only if its practice score is right on at least 5 more of the 224 than A's (about 2 points).
+  - Otherwise: renders give no gain on real photos; logged as rejected (and in IMPOSSIBLE.md for the steep-angle entry
+    if they did not help there either). The locked set is not touched.
+  C (only if B goes on): as B but with no DEV_WAY (trained on everything, like models-6.3.0) -> .../print-3d/all;
+     its gallery = training/print_gallery.js FRESH=all, as models-6.3.0's (1,924 references), then python3 tools/gate.py try,
+     against the champion models-6.3.0, verdicts quoted word for word, broken down by angle with tools/score.py.

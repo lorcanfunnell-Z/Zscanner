@@ -703,3 +703,37 @@ scans that are not certain quickly.
   loss on old-batch pictures to watch: an aged-chocolate session (Next steps 5) would show whether it is real on a phone.
   Single-photo path through the real page (check.sh --photo): close-ups wrong 22 -> 7 (answered 298 -> 266), camera
   frames wrong 30 -> 22 (answered 244 -> 234). Both baselines refreshed for models-6.3.0.
+
+## 10-11 Dec 2026 - the 3D renders (ambition list item 1): checked, rendered, and no gain on real photos
+
+- **The files.** Lorcan's 3D chocolate (`~/zChocolat 3D/sources/assets/chocolate/chocolat_true_size.gltf`, read in
+  place, never copied; the older `chocolat.gltf` not used) checked before any use: 25.7 x 16.0 x 26.7 mm as described;
+  all 26 number masks match the official designs, none mirrored, each on the top face (UV island B), the slope at
+  the top with the number upright and the number low-centre, as on the real pieces; the four finishes load. The number
+  is a painted mask, not raised geometry, so it is rendered raised with a bump (Distance 0.0004).
+- **The renderer** (`training/render3d/render.py`, Blender 5.3 headless, `-b --factory-startup`, Cycles on the Metal GPU,
+  ~2 s per 320 px picture; never in Lorcan's open Blender). Colour and exposure calibrated on non-locked test-8 photos
+  (view exposure -2.6, saturation 0.6). Faults found on sample batches and fixed before the big run: Mix-node inputs
+  addressed by name hit the wrong sockets (fixed by identifier), per-channel background jitter tinted the backgrounds,
+  the camera's 0.1 m clip start cut the chocolate (0.001), auto-exposure over-corrected (halved), bloom far too
+  heavy (0.03-0.12, on 15% of views).
+- **Pilot (rule written first, `training/render3d/RULE.txt`):** 28 chocolates x 4 views (overhead on the white card,
+  dark table, 20 deg tilt, light from the other side) through the live models (`score_renders.js`): the chocoprint named
+  the right chocolate on **112 of 112** (match median 0.969, gap median 0.358, smallest 0.059) against a 60% pass mark;
+  the reader only 61 of 112 (milk read as dark 15 times). The renders look like zChocolat chocolates to the scanner,
+  and are cleaner and easier than real photos.
+- **The training test (rule written first, `training/render3d/RULE-training.txt`):** 8,400 renders (`make_views.py`, 300
+  per chocolate: tilt |N(0,18)| up to 50 deg, any spin, light 30-85 deg high, 2,700-6,500 K, seven backgrounds, shell
+  shade, some bloom). A (control) = `train_print_real.js` as for models-6.3.0 from the models-6.2.0 print with the
+  slope-right photos kept out; B = the same with the renders as a quarter of the picks (`RENDERS=`, new and off by
+  default). Judged on the practice score (224 real fresh photos neither saw). **A 201/224, B 197/224** - B needed 206:
+  "STOP: renders give no gain on real photos". The renders lowered the training loss (3.46 against 3.83): they are
+  easier, not more useful. The locked set was not touched; nothing in `app/` changed.
+- The first control run crashed in its fourth round (`Abort trap: 6`, most likely memory: 8 GB with the 4.5 h render
+  running alongside); it was set aside (experiments/contenders/print-3d/control-crashed-after-round3) and both A and B
+  were rerun one after the other once the renders had finished (20 minutes each on a free laptop).
+- **What it does not answer:** the practice photos are all near-overhead, so whether renders help at steep angles
+  (IMPOSSIBLE.md entry 1) is unmeasured - there is no non-locked angled real photo to judge on. That needs the shot
+  list's angled photos first; renders are one approach, so they do not go into IMPOSSIBLE.md on their own.
+  A retry would change the brief, not the dose: renders matched to real photos (phone noise, blur, JPEG, real
+  backgrounds composited), or renders used only for the angled views, judged on real angled photos.

@@ -13,6 +13,9 @@ const { fs, path, tf, ROOT, MKS, mk, rnd, shuffle, toTensor } = require("./lib/c
 const { zoomView } = require("./lib/crops.js");
 const { loadData, attachRotations } = require("./lib/data.js");
 const OUT = path.resolve(ROOT, process.env.OUT || "experiments/contenders/print-real/all"), EPOCHS = +(process.env.EPOCHS || 4), STEPS = +(process.env.STEPS || 150), LR = +(process.env.LR || 1e-4), EMB = 128;
+// RENDERS=<views json> (+ RENDER_DIR, RENDER_SHARE, default 0.25): 3D renders of the chocolate (experiments/render3d, 10 Dec)
+// as a fourth source, taken from the generated images' share; each view's "rot" turns it number-up.
+const RENDERS = process.env.RENDERS ? path.resolve(ROOT, process.env.RENDERS) : "", RENDER_DIR = path.resolve(ROOT, process.env.RENDER_DIR || "experiments/render3d/train"), RENDER_SHARE = +(process.env.RENDER_SHARE || .25);
 const HOLD_FRESH = new Set((process.env.HOLD_FRESH || "").split(",").filter(Boolean));
 // For tools/overnight.py: INIT=<folder with model.json> starts from another round's model instead of the live one;
 // DEV_WAY=slope-right keeps the fresh photos laid that way out of training (training/dev_score.js asks them as practice
@@ -30,12 +33,13 @@ const GROUPS = [["16", "18", "19", "21", "12"], ["6", "9", "5", "3", "8"], ["14"
   const L = JSON.parse(fs.readFileSync(path.join(LAB, "sims.json"))), QC = JSON.parse(fs.readFileSync(path.join(LAB, "qc.json"))); QC.zwhite.q = 0;
   const refs = L.filter(a => /^ref /.test(a.set) && a.way in WAY).map(a => ({ file: a.file, cls: a.cls, box: [.13, .13, .87, .87], cam: true, ref: true, fresh: /2026-11-(25|30)/.test(a.set), way: a.way, rot: -a.ea + 90 * ((QC[a.cls].q + WAY[a.way]) % 4) }))
     .filter(a => !(a.fresh && HOLD_FRESH.has(a.cls))).filter(a => !(DEV_WAY && a.fresh && a.way === DEV_WAY));
-  const pool = {}; for (const m of MKS) pool[m] = { ref: [], real: [], syn: [] };
+  const pool = {}; for (const m of MKS) pool[m] = { ref: [], real: [], syn: [], rend: [] };
   for (const a of train) if (a.cls !== "none" && Array.isArray(a.box)) pool[mk(a.cls)][a.synth ? "syn" : "real"].push(a);
   for (const a of refs) pool[mk(a.cls)].ref.push(a);
-  console.log("training prints (reference rounds / other real / generated):", MKS.map(m => `${m}:${pool[m].ref.length}/${pool[m].real.length}/${pool[m].syn.length}`).join(" "));
+  if (RENDERS) for (const v of JSON.parse(fs.readFileSync(RENDERS))) { const f = path.join(RENDER_DIR, v.file); if (fs.existsSync(f)) pool[mk(v.id)].rend.push({ file: f, cls: v.id, box: [.175, .175, .825, .825], rot: v.rot, rend: true }); }
+  console.log("training prints (reference rounds / other real / generated):", MKS.map(m => `${m}:${pool[m].ref.length}/${pool[m].real.length}/${pool[m].syn.length}${RENDERS ? "/" + pool[m].rend.length : ""}`).join(" ") + (RENDERS ? `  (last: 3D renders, ${RENDER_SHARE} of picks)` : ""));
   console.log(`fresh reference photos kept out for: ${[...HOLD_FRESH].join(", ") || "none"}`);
-  const pick = m => { const p = pool[m], r = rnd(); const src = r < .45 && p.ref.length ? p.ref : r < .75 && p.real.length ? p.real : p.syn.length ? p.syn : p.real.length ? p.real : p.ref; return src[Math.floor(rnd() * src.length)]; };
+  const pick = m => { const p = pool[m], r = rnd(); if (p.rend.length && rnd() < RENDER_SHARE) return p.rend[Math.floor(rnd() * p.rend.length)]; const src = r < .45 && p.ref.length ? p.ref : r < .75 && p.real.length ? p.real : p.syn.length ? p.syn : p.real.length ? p.real : p.ref; return src[Math.floor(rnd() * src.length)]; };
   const HARDP = JSON.parse(fs.readFileSync(path.join(ROOT, "training", "hard-pairs.json"))).map(([a, b, w]) => [mk(a), mk(b), w])
     .concat(process.env.EXTRA_PAIRS && fs.existsSync(path.resolve(ROOT, process.env.EXTRA_PAIRS)) ? JSON.parse(fs.readFileSync(path.resolve(ROOT, process.env.EXTRA_PAIRS))).map(([a, b, w]) => [mk(a), mk(b), w]) : []);
   let mined = [];
