@@ -111,7 +111,7 @@ async function makeBatch(batch, aug) {
   await finder.save("file://" + path.join(OUT, "finder"));
   console.log(`\nsaved to ${path.relative(ROOT, OUT)}/finder (NOT app/model6 - nothing the live app loads was touched)`);
 
-  const SESSIONS = ["test-9", "test-11", "test-10"];
+  const SESSIONS = (process.env.SESSIONS || "test-9,test-11,test-10").split(",").filter(Boolean);   // 11 Dec: SESSIONS= adds test-12 (28 hand-measured frames)
   const score = async (m) => ({ close: await evalCloseups(m, realTest), wide: await evalWideSessions(m, SESSIONS) });
   const report = (label, r) => {
     console.log(`\n${label}`);
@@ -124,6 +124,8 @@ async function makeBatch(batch, aug) {
 
   const neu = await score(finder);
   const newTotal = report("--- the NEW finder (never trained on any of this) ---", neu);
+  if (process.env.RESULT) { const strip = r => { const { worst, ...k } = r; return k; };   // 11 Dec: the numbers for a pre-written rule
+    fs.writeFileSync(path.resolve(process.env.RESULT), JSON.stringify({ sessions: SESSIONS, on: newTotal.on, n: newTotal.n, close: strip(neu.close), wide: Object.fromEntries(Object.entries(neu.wide).map(([k, v]) => [k, strip(v)])) })); }
 
   if (COMPARE && fs.existsSync(COMPARE)) {
     const old = await tf.loadLayersModel("file://" + COMPARE);

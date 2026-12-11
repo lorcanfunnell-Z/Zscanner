@@ -1,0 +1,32 @@
+Written 11 Dec 2026 BEFORE any of these models was trained. The three 3D follow-ups, run overnight one at a time by
+training/render3d/overnight2.sh. Each pairs A (the usual recipe) with B (the same plus 3D renders), on the same pictures,
+none of them in the locked set; only pictures that change count (training/render3d/paired.py: B must be right on more,
+two-sided sign test p < 0.05 - e.g. 6 changed all one way).
+
+1. WHICH WAY UP (train_quarter_real.js, 2 folds by chocolate, 5 rounds, NOHELD=1)
+   Start: the drawings-only model from before 30 Nov (experiments/render3d/quarter-init), as in the 30 Nov fair test
+   (the app's model has seen every real photo, so it cannot start a fair fold test).
+   A: as 30 Nov.  B: + 1,500 of the 8,400 renders per round, each turned exactly as rendered.
+   Judged: the chocolates really turned on the table, each judged by a fold that never saw a photo of it (672 x 4).
+   B passes if paired.py passes AND N°6 + N°9 together are not worse.
+   Then C: B's recipe trained on everything -> a full model folder (today's models, quarter replaced) ->
+   python3 tools/gate.py try (the locked set, once), verdict quoted word for word. Never promoted without Lorcan's go.
+
+2. SHELL COLOUR (train_shell_colour.js, 4 folds by chocolate, 40 rounds, PRACTICE=1)
+   A: as 30 Nov.  B: + 100 renders per chocolate (N°20 left out as always).
+   Judged: the left-out chocolates' non-locked test scans (test-8..12; test-12 is low sun on the dark table) and
+   reference-round photos, about 1,150 pictures.
+   B passes if paired.py passes AND milk pieces are not worse.
+   Then, once: the IMPOSSIBLE.md entry 2 check (the same folds judged on the locked close-ups) against the reader's
+   312 of 359. Reported only; the colour model has no place in the app yet.
+
+3. FINDER (train_finder.js from scratch, 10 rounds, the usual photos + the real Nothing photos as always)
+   Renders: 1,400 see-through renders (render.py TRANSPARENT=1, ground as shadow catcher), pasted at 7-40% of the frame
+   into the 144 real cluttered Nothing photos (composite_finder.js, 1,500 composites).
+   A: the usual recipe.  B: + the composites (CUTPASTE=).
+   Judged: 45 hand-measured whole frames, test-9, 10, 11, 12 (never trained on), and the 327 held-back close-ups.
+   B passes if its box lands on the chocolate (>= 0.3 overlap) on at least 4 more of the 45, its mean overlap is
+   higher, it is not worse at 0.2 or 0.4 overlap, and it loses at most 2 of the 327 close-ups.
+   Reported only: a finder change needs a phone session before anything else.
+
+Whatever fails is written up as rejected; nothing touches app/.

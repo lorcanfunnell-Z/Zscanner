@@ -7,6 +7,7 @@ from mathutils import Vector
 A = os.path.expanduser(os.environ.get("CHOC3D", "~/zChocolat 3D/sources/assets/chocolate/"))
 argv = sys.argv[sys.argv.index("--") + 1:]; OUT, VIEWS = argv[0], json.load(open(argv[1])); SIZE = int(argv[2]) if len(argv) > 2 else 320
 os.makedirs(OUT, exist_ok=True)
+TRANSPARENT = os.environ.get("TRANSPARENT") == "1"   # 11 Dec: see-through background, the ground kept only as a shadow catcher (for pasting into real photos)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = int(os.environ.get("SAMPLES", "48")); sc.cycles.use_denoising = True
 try:
@@ -59,5 +60,6 @@ for v in VIEWS:
     cam.location = (0, -d * math.sin(t), CENTRE.z + d * math.cos(t)); aim(cam, CENTRE)
     a = math.radians(v["light"]); el = math.radians(v.get("lightElev", 55.7)); r = 0.266
     lamp.location = (r * math.cos(el) * math.cos(a), r * math.cos(el) * math.sin(a), r * math.sin(el)); aim(lamp, CENTRE)
+    if TRANSPARENT: ground.is_shadow_catcher = True; sc.render.film_transparent = True; sc.render.image_settings.color_mode = "RGBA"
     sc.render.filepath = os.path.join(OUT, v["file"]); bpy.ops.render.render(write_still=True)
     print("rendered", v["file"], flush=True)
