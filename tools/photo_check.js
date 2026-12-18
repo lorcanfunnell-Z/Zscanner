@@ -13,6 +13,10 @@ const path = require("path"), fs = require("fs"), { spawn, execFileSync } = requ
 const { chromium } = require("playwright");
 const ROOT = path.join(__dirname, ".."), PORT = 8768, OUT = path.join(ROOT, "experiments"), BASE = path.join(ROOT, "training", "baseline-photo.txt");
 const UPDATE = process.argv.includes("--update-baseline");
+// FINDER=<folder with model.json + its weights> (18 Dec 2026): try a contender finder without touching app/ - the page's
+// requests for model6/finder/* are answered from that folder (service worker off so every request is seen). The
+// dumps get a -finder suffix and the baseline is neither compared nor written.
+const FINDER = process.env.FINDER ? path.resolve(ROOT, process.env.FINDER) : null; const routed = [];
 const sessions = JSON.parse(fs.readFileSync(path.join(ROOT, "training", "sessions.json"))).heldBack;
 const IDS = JSON.parse(fs.readFileSync(path.join(ROOT, "app", "model6", "meta.json"))).ids;
 
@@ -44,7 +48,8 @@ const carrier = outs => ({ ids: IDS, rows: outs.map(([t, s]) => s ? { truth: t, 
   const srv = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], { cwd: ROOT, stdio: "ignore" });
   const up = async () => { for (let i = 0; i < 100; i++) { try { await fetch(`http://127.0.0.1:${PORT}/app/index.html`); return true; } catch (e) { await new Promise(r => setTimeout(r, 200)); } } return false; };
   if (!(await up())) { srv.kill(); throw new Error("local server did not start"); }
-  const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 390, height: 844 } });
+  const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 390, height: 844 }, ...(FINDER ? { serviceWorkers: "block" } : {}) });
+  if (FINDER) await page.route(/\/app\/model6\/finder\/[^/?]+/, r => { routed.push(new URL(r.request().url()).pathname.split("/").pop()); return r.fulfill({ path: path.join(FINDER, routed[routed.length - 1]) }); });
   const errs = []; page.on("pageerror", e => errs.push(e.message));
   await page.goto(`http://127.0.0.1:${PORT}/app/index.html`);
   await page.waitForFunction(() => window.Recognizer && Recognizer.ready, null, { timeout: 300000 });
@@ -75,14 +80,15 @@ const carrier = outs => ({ ids: IDS, rows: outs.map(([t, s]) => s ? { truth: t, 
     fs.mkdirSync(OUT, { recursive: true });
     const live = rs.map(r => { const o = liveOut[r.gi]; if (!o || o[0] !== r.sess || o[1] !== r.truth) throw new Error(`scan order mismatch at ${r.sess}#${r.n}`); return [r.truth, o[2]]; });
     const photo = rs.map(r => [r.truth, r.found && !r.tooDark && r.sure ? r.said : null]);
-    const fl = path.join(OUT, `photo-check-live-${kind}.json`), fp = path.join(OUT, `photo-check-photo-${kind}.json`);
+    const sfx = FINDER ? "-finder" : "", fl = path.join(OUT, `photo-check-live-${kind}${sfx}.json`), fp = path.join(OUT, `photo-check-photo-${kind}${sfx}.json`);
     fs.writeFileSync(fl, JSON.stringify(carrier(live))); fs.writeFileSync(fp, JSON.stringify(carrier(photo)));
     const cmp = execFileSync("python3", [path.join(ROOT, "training", "scorecard.py"), "--rule", "agree99", "compare", fl, fp]).toString();
     lines.push(`  vs the live rule: ${(cmp.match(/^verdict: .*$/m) || ["verdict: ?"])[0]}   (${(cmp.match(/^wrong answers .*$/m) || [""])[0].replace(/\s+/g, " ").trim()})`);
   }
   const now = lines.join("\n") + "\n";
   process.stdout.write(now);
-  if (UPDATE || !fs.existsSync(BASE)) { fs.writeFileSync(BASE, now); console.log(UPDATE ? "  baseline updated" : "  baseline saved (first run)"); }
+  if (FINDER) console.log("  contender finder " + path.relative(ROOT, FINDER) + " (served: " + (routed.join(", ") || "NOTHING - not used") + "): baseline not compared");
+  else if (UPDATE || !fs.existsSync(BASE)) { fs.writeFileSync(BASE, now); console.log(UPDATE ? "  baseline updated" : "  baseline saved (first run)"); }
   else if (fs.readFileSync(BASE, "utf8") === now) console.log("  ok    identical to training/baseline-photo.txt");
   else { console.log("  CHANGED from training/baseline-photo.txt:"); console.log(fs.readFileSync(BASE, "utf8").split("\n").map(l => "    - " + l).join("\n")); process.exit(1); }
 })().catch(e => { console.error(e); process.exit(1); });

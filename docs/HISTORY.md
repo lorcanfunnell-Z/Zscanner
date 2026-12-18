@@ -776,3 +776,12 @@ scans that are not certain quickly.
   (test-10, test-11) is still 0 for both. The contender is `experiments/contenders/3d2/finder-B/`. **Not in the app:**
   a finder change needs a phone session first, and the looser close-up box needs checking through the reader and
   chocoprint (the photo track) before that.
+- **18 Dec, the 3D finder through the rest of the scanner (Lorcan's go, daytime, report only):** the single-photo path
+  (`tools/photo_check.js`, the real page in headless Chromium, now with `FINDER=<folder>` so a contender finder is
+  served in place of `app/model6/finder` without touching `app/`) on the 375 held-back scans, old finder (the 9 Dec
+  run, app unchanged since) against finder-B. Close-ups: answered right 259 -> 262, wrong 7 -> 6, "can't tell from this
+  many scans" (lost 32, gained 35); found 373 of 375 against 375. Camera frames: right 212 -> 211, wrong 22 -> 23,
+  "can't tell from this many scans" (lost 33, gained 32). So the looser close-up box costs nothing measurable, and the
+  held-back scans - close and centred - cannot show its gain, which is at distance and in clutter (test-12). About 35
+  scans change each way: it moves individual answers, so only a phone session can judge it. Log:
+  `experiments/contenders/3d2/photo-check-finder.log`.
