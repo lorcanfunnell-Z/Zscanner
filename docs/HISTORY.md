@@ -737,3 +737,42 @@ scans that are not certain quickly.
   list's angled photos first; renders are one approach, so they do not go into IMPOSSIBLE.md on their own.
   A retry would change the brief, not the dose: renders matched to real photos (phone noise, blur, JPEG, real
   backgrounds composited), or renders used only for the angled views, judged on real angled photos.
+
+## 17-18 Dec 2026 - the three 3D follow-ups, overnight (which way up, shell colour, finder)
+- **Run:** `training/render3d/overnight2.sh`, rules written 11 Dec before any model was trained
+  (`training/render3d/RULE-overnight2.txt`); each job pairs A (the usual recipe) with B (the same plus 3D renders) on
+  the same pictures, none in the locked set, judged with `training/render3d/paired.py` (only pictures that change count,
+  two-sided sign test, p < 0.05). First start 01:19; stopped by Lorcan at about 02:07 because the Mac was nearly out of
+  memory (quarter B at round 2 of fold 1; Blender idle, the training itself at about 1.5 GB); the stopped log is kept
+  as `experiments/contenders/3d2/quarter-B-stopped.log`. Restarted 02:14 after closing Blender and browser tabs, finished
+  04:44 with no crash. Outputs in `experiments/contenders/3d2/`; nothing in `app/` changed.
+- **1. Which way up - does not pass.** Both folds, each chocolate judged by a model that never saw a photo of it, on
+  the chocolates really turned on the table (672 x 4): start (drawings-only model) 2189/2688 (81.4%); **A 2502/2688
+  (93.1%), B 2520/2688 (93.8%)**. Verdict, word for word: "changed 122: B better on 70, worse on 52, p = 0.1234 -> B does
+  not pass"; N°6 + N°9 together A 129, B 125 (worse). "STOP: renders do not pass for which way up", so C and the gate
+  were not run. Weakest chocolates for B: N°9 51/96, N°5 62/96, N°6 74/96, N°3 79/96 - the 6/9 pair is still the problem
+  and renders do not touch it.
+- **2. Shell colour - passes on practice, still behind the reader on the locked close-ups.** Practice (left-out
+  chocolates' non-locked pictures: reference rounds and test-8..12, 1,152): **A 845/1152, B 1015/1152**; verdict "changed
+  312: B better on 241, worse on 71, p = 0.0000 -> B PASSES"; milk pieces A 328, B 429 of 518. By source B: reference
+  rounds 969/1081 (A 808), test-8 24/27 (19), test-9 8/9 (4), test-11 3/5 (1), test-10 1/3 (0), **test-12 (low sun on the
+  dark table) 10/27 (A 13)** - the one place it got worse, and the hardest light. The pre-written IMPOSSIBLE.md entry 2
+  check, run once on the locked close-ups: **279 of 359** against the reader's shell vote 312 (the four 30 Nov versions
+  scored 234-254). By session colour / reader: test-4 17/24 of 26, test-5 24/26, test-6 19/28, test-7 26/26, test-13
+  21/24 of 26, test-14 91/102 of 119, test-15 (the dimmer light) 81/82 of 108; milk pieces on test-15 colour 26/48,
+  reader 22/48. Its sureness: at 0.9 it speaks on 203 of 359 and is right on 189; at 0.95, 160 and 156. Entry 2 stays
+  open: the renders are the first thing that moved it a lot (+25 on the best earlier version), not enough to beat the
+  reader; dark chocolates read as milk on test-4 and test-6 (the old bloomed pieces) are most of its misses. Retry
+  idea, not chosen: use it only when it is 0.95 sure, as a second shell vote in the 6/9 and milk-read-as-dark cases.
+- **3. Finder - passes every line of its rule (report only).** Trained from scratch, 10 rounds; B adds 1,500
+  composites (1,400 see-through renders pasted at 7-40% of the frame into the 144 real cluttered Nothing photos,
+  `training/render3d/composite_finder.js`). Judged on the 45 hand-measured whole frames of test-9, 10, 11, 12 (never
+  trained on), single pass with no look-again: box on the chocolate at 0.3 overlap **A 7/45, B 26/45** (needed 11); at
+  0.2 A 16, B 37; at 0.4 A 3, B 10; mean overlap A 0.188, B 0.325; by session B / A: test-9 7/4 of 9, test-10 0/0 of 3,
+  test-11 0/0 of 5, **test-12 (the sunny diagnosis session) 19/3 of 28**. The app's own finder scores 3 of 17 on test-9..11
+  and 6 of 28 on test-12 at 0.3 (baseline, 12-13 Nov): about the same as A. Close-ups unchanged at 325 of 327, but the
+  box is a little looser there (mean overlap 0.77 -> 0.71, centre off 0.033 -> 0.045), and B put a box on the one
+  Nothing whole frame (test-11) that A correctly left empty (the app's finder also boxes it). Distance at arm's length
+  (test-10, test-11) is still 0 for both. The contender is `experiments/contenders/3d2/finder-B/`. **Not in the app:**
+  a finder change needs a phone session first, and the looser close-up box needs checking through the reader and
+  chocoprint (the photo track) before that.
