@@ -68,3 +68,18 @@ that; more realistic ones might.
    finder composites already are), rerun the realism test, and only then retry the chocoprint with renders.
 4. **Steep angles** (IMPOSSIBLE.md entry 1): angled renders are ready to make, but can only be judged once there are
    real angled photos that are not in the locked set (the shot list's angle rows).
+
+## The work loop (proposed 19 Dec, to discuss once the gaming laptop is set up, around 21 Dec)
+
+Lorcan asked about Claude working in a loop until the scanner is what he wants, without waiting for approval at
+each step. Proposed split, not yet agreed:
+- **The loop does:** overnight trainings and tests with the rule written first, a morning report, commits. Possibly
+  (Lorcan's decision) it updates the admin page on its own, so each phone test uses the latest best version.
+- **Lorcan does:** a short routine (about 30 minutes once or twice a week) of the photos and phone sessions the morning
+  report asks for, and a yes or no before anything reaches the client page.
+- **It stops and waits when:** `docs/CLIENT-READY.md` is met and proven; nothing is left to try without new photos; or a
+  step would break a guardrail (deleting photos, spending, NACROL, the client page).
+- **Why it cannot finish alone:** new real photos and sealed phone sessions only come from Lorcan, and every big gain so
+  far came from them; trying many versions against the locked set will eventually pass one by luck, so the loop needs a
+  limit on locked-set use and sealed sessions as the real judge.
+- **Open question for Lorcan:** may the admin page change between his phone tests without his go?
